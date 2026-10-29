@@ -1,5 +1,6 @@
+import { Text, View } from 'react-native';
+
 import {
-  MosaicCard,
   MosaicList,
   MosaicListRow,
   MosaicSectionHeader,
@@ -11,34 +12,45 @@ import type { TodayFragment } from '../types';
 interface TodayFragmentsProps {
   fragments: TodayFragment[];
   onPress?: (fragment: TodayFragment) => void;
+  /** Opens the stream filtered to today's fragments. */
+  onViewAll?: () => void;
 }
 
-export function TodayFragments({ fragments, onPress }: TodayFragmentsProps) {
+export function TodayFragments({
+  fragments,
+  onPress,
+  onViewAll,
+}: TodayFragmentsProps) {
   const { t } = useI18n();
 
   const visibleFragments = fragments.slice(0, 3);
 
   return (
-    <MosaicCard>
+    <View>
       <MosaicSectionHeader
-        title={t('today.fragmentsTitle')}
-        subtitle={t('today.fragmentsSubtitle', { count: fragments.length })}
-        divider
-        className="mb-0"
+        title={t('home.fragmentsTitle')}
+        subtitle={t('home.fragmentsSubtitle', { count: fragments.length })}
+        size="md"
+        actionLabel={t('home.viewAll')}
+        onAction={onViewAll}
+        className="mb-1"
       />
 
       <MosaicList>
         {visibleFragments.map((fragment) => (
           <MosaicListRow
             key={fragment.id}
-            time={fragment.time}
-            emoji={fragment.emoji}
+            leading={
+              <View className="h-9 w-9 items-center justify-center rounded-stat bg-primary-muted">
+                <Text className="text-lg">{fragment.emoji}</Text>
+              </View>
+            }
             title={fragment.content}
-            subtitle={fragment.type}
+            subtitle={`${fragment.time} · ${fragment.type}`}
             onPress={() => onPress?.(fragment)}
           />
         ))}
       </MosaicList>
-    </MosaicCard>
+    </View>
   );
 }

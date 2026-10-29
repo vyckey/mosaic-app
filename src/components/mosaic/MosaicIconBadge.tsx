@@ -1,3 +1,4 @@
+import { forwardRef, type ComponentRef } from 'react';
 import type { LucideIcon } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 
@@ -23,15 +24,16 @@ const toneClassName = {
   soft: 'bg-primary-soft',
 };
 
-export function MosaicIconBadge({
-  icon,
-  emoji,
-  size = 'md',
-  tone = 'sage',
-  className,
-}: MosaicIconBadgeProps) {
+export const MosaicIconBadge = forwardRef<
+  ComponentRef<typeof View>,
+  MosaicIconBadgeProps
+>(function MosaicIconBadge(
+  { icon, emoji, size = 'md', tone = 'sage', className },
+  ref,
+) {
   return (
     <View
+      ref={ref}
       className={[
         'items-center justify-center',
         sizeClassName[size],
@@ -48,4 +50,4 @@ export function MosaicIconBadge({
       ) : null}
     </View>
   );
-}
+});

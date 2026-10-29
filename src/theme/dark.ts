@@ -22,7 +22,7 @@ export const darkTheme: Theme = {
     textSubtle: colors.moss[600],
     textDisabled: colors.moss[700],
 
-    primary: colors.sage[300],
+    primary: colors.sage[200],
     primaryForeground: colors.moss[950],
     primaryMuted: colors.sage[900],
     primaryMutedForeground: colors.sage[200],

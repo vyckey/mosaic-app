@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { forwardRef, type ComponentRef, type ReactNode } from 'react';
 import { Text as RNText, type TextProps } from 'react-native';
 
 export type MosaicTextVariant =
+  | 'headline'
   | 'display'
   | 'title'
   | 'subtitle'
@@ -31,6 +32,7 @@ export interface MosaicTextProps extends TextProps {
 }
 
 const variantClassName: Record<MosaicTextVariant, string> = {
+  headline: 'text-headline leading-none',
   display: 'text-display leading-none',
   title: 'text-title leading-none',
   subtitle: 'text-subtitle leading-none',
@@ -58,30 +60,36 @@ const weightClassName: Record<MosaicTextWeight, string> = {
   '700': 'font-bold',
 };
 
-export function MosaicText({
-  variant = 'body',
-  tone = 'text',
-  weight,
-  truncated,
-  className,
-  children,
-  ...props
-}: MosaicTextProps) {
-  return (
-    <RNText
-      className={[
-        variantClassName[variant],
-        toneClassName[tone],
-        weight && weightClassName[weight],
-        truncated && 'truncate',
-        className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
-      numberOfLines={truncated ? 1 : undefined}
-      {...props}
-    >
-      {children}
-    </RNText>
-  );
-}
+export const MosaicText = forwardRef<ComponentRef<typeof RNText>, MosaicTextProps>(
+  function MosaicText(
+    {
+      variant = 'body',
+      tone = 'text',
+      weight,
+      truncated,
+      className,
+      children,
+      ...props
+    },
+    ref,
+  ) {
+    return (
+      <RNText
+        ref={ref}
+        className={[
+          variantClassName[variant],
+          toneClassName[tone],
+          weight && weightClassName[weight],
+          truncated && 'truncate',
+          className,
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        numberOfLines={truncated ? 1 : undefined}
+        {...props}
+      >
+        {children}
+      </RNText>
+    );
+  },
+);

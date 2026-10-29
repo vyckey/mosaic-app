@@ -58,16 +58,22 @@ export const glassRimStyle: ViewStyle = {
   borderColor: 'rgba(255,255,255,0.55)',
 };
 
-export function MosaicGlass({
-  children,
-  className,
-  style,
-  variant = 'regular',
-  tintColor,
-  blurIntensity = 40,
-  blurTarget,
-  interactive = false,
-}: MosaicGlassProps) {
+export const MosaicGlass = React.forwardRef<
+  React.ComponentRef<typeof GlassView> | React.ComponentRef<typeof View>,
+  MosaicGlassProps
+>(function MosaicGlass(
+  {
+    children,
+    className,
+    style,
+    variant = 'regular',
+    tintColor,
+    blurIntensity = 40,
+    blurTarget,
+    interactive = false,
+  },
+  ref,
+) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
@@ -87,6 +93,7 @@ export function MosaicGlass({
   if (nativeGlassAvailable) {
     return (
       <GlassView
+        ref={ref}
         className={className}
         style={style}
         glassEffectStyle={variant}
@@ -103,6 +110,7 @@ export function MosaicGlass({
   if (Platform.OS === 'web') {
     return (
       <GlassView
+        ref={ref}
         className={className}
         style={style}
         glassEffectStyle={variant}
@@ -138,6 +146,7 @@ export function MosaicGlass({
 
   return (
     <View
+      ref={ref}
       className={className}
       pointerEvents={pointerEvents}
       style={[
@@ -170,6 +179,6 @@ export function MosaicGlass({
       {children}
     </View>
   );
-}
+});
 
 export default MosaicGlass;

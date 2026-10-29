@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native';
+import { forwardRef, type ComponentRef } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
@@ -33,25 +34,34 @@ export interface MosaicInputBarProps {
  * 对应原型 .quick-composer：悬浮胶囊快速记录器。
  * 定位由父级决定（absolute 或文档流均可）。
  */
-export function MosaicInputBar({
-  placeholder,
-  value,
-  defaultValue,
-  onChangeText,
-  onFocus,
-  onBlur,
-  onSubmitEditing,
-  autoFocus,
-  editable = true,
-  actions = [],
-  className,
-}: MosaicInputBarProps) {
+export const MosaicInputBar = forwardRef<
+  ComponentRef<typeof View>,
+  MosaicInputBarProps
+>(function MosaicInputBar(
+  {
+    placeholder,
+    value,
+    defaultValue,
+    onChangeText,
+    onFocus,
+    onBlur,
+    onSubmitEditing,
+    autoFocus,
+    editable = true,
+    actions = [],
+    className,
+  },
+  ref,
+) {
   const theme = useTheme();
   const { t } = useI18n();
   const resolvedPlaceholder = placeholder ?? t('composer.placeholder');
 
   return (
-    <View className={['w-full px-3', className].filter(Boolean).join(' ')}>
+    <View
+      ref={ref}
+      className={['w-full px-3', className].filter(Boolean).join(' ')}
+    >
       <View
         className="flex-row items-center gap-1 rounded-full border border-border bg-surface px-2 py-1.5"
         style={theme.shadows.popover}
@@ -87,7 +97,7 @@ export function MosaicInputBar({
               <Icon as={action.icon} size="md" className="text-text-muted" />
             ) : null}
             {action.label && (
-              <Text className="text-[9px] text-text-subtle">
+              <Text className="text-micro text-text-subtle">
                 {action.label}
               </Text>
             )}
@@ -96,4 +106,4 @@ export function MosaicInputBar({
       </View>
     </View>
   );
-}
+});

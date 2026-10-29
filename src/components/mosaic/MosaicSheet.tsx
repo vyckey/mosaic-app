@@ -1,6 +1,6 @@
 import { BlurView } from 'expo-blur';
 import { X } from 'lucide-react-native';
-import type { ReactNode } from 'react';
+import { forwardRef, type ComponentRef, type ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -48,23 +48,30 @@ export interface MosaicSheetProps {
  * On Android the modal window has no blur sampling target, so the glass
  * degrades to a translucent veil over the scrim below.
  */
-export function MosaicSheet({
-  visible,
-  onClose,
-  title,
-  headerRight,
-  footer,
-  children,
-  showHandle = true,
-  scrollable = true,
-  className,
-}: MosaicSheetProps) {
+export const MosaicSheet = forwardRef<
+  ComponentRef<typeof Modal>,
+  MosaicSheetProps
+>(function MosaicSheet(
+  {
+    visible,
+    onClose,
+    title,
+    headerRight,
+    footer,
+    children,
+    showHandle = true,
+    scrollable = true,
+    className,
+  },
+  ref,
+) {
   const theme = useTheme();
   const colorScheme = useColorScheme();
   const { t } = useI18n();
 
   return (
     <Modal
+      ref={ref}
       visible={visible}
       transparent
       animationType="slide"
@@ -148,4 +155,4 @@ export function MosaicSheet({
       </GestureHandlerRootView>
     </Modal>
   );
-}
+});

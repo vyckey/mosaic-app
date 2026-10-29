@@ -89,9 +89,11 @@ export interface TypographyToken {
 
 /**
  * 字体 token，对应原型：
- * h1 28 / h2 20 / h3 16 / p 14 / .muted 13 / .tiny 12，micro 10 用于图片角标等叠层文字
+ * headline 36（板块标题）/ h1 28 / h2 20 / h3 16 / p 14 / .muted 13 / .tiny 12，
+ * micro 10 用于图片角标等叠层文字
  */
 export interface ThemeTypography {
+  headline: TypographyToken;
   display: TypographyToken;
   title: TypographyToken;
   subtitle: TypographyToken;
@@ -109,11 +111,13 @@ export interface ThemeSpacing {
   lg: number;
   xl: number;
   '2xl': number;
+  /** Section spacing (48) */
+  '3xl': number;
   /** 页面左右留白（原型 .content padding 18） */
   page: number;
   /** 卡片内边距（原型 .card padding 18） */
   card: number;
-  /** 卡片之间的垂直间距（原型 .card margin 12） */
+  /** Gap between cards (16) */
   cardGap: number;
 }
 
