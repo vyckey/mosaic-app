@@ -18,7 +18,7 @@ export function MoodEntryBody({ record }: MoodEntryBodyProps) {
 
   return (
     // Line-height via inline style: NativeWind resolves conflicting className
-    // utilities by stylesheet order, so the variant's `text-body`/`leading-none`
+    // utilities by stylesheet order, so the variant's `text-body` utility
     // can beat a `leading-*` class. Per NativeWind docs `style` always wins.
     <MosaicText variant="body" className="mt-4" style={{ lineHeight: 26 }}>
       {content}

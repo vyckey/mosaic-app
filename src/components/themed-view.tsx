@@ -5,5 +5,10 @@ type ThemedViewProps = ViewProps & {
 };
 
 export function ThemedView({ className, ...props }: ThemedViewProps) {
-  return <View className={`bg-background ${className ?? ''}`} {...props} />;
+  return (
+    <View
+      className={['bg-background', className].filter(Boolean).join(' ')}
+      {...props}
+    />
+  );
 }

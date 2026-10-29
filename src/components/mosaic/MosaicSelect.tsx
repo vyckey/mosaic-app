@@ -1,7 +1,14 @@
 import { Check } from 'lucide-react-native';
+import {
+  forwardRef,
+  type ComponentRef,
+  type ReactElement,
+  type Ref,
+} from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
+import { useHaptic } from '@/hooks/use-haptic';
 import { useI18n } from '@/i18n/useI18n';
 
 import { MosaicButton } from './MosaicButton';
@@ -20,17 +27,16 @@ export interface MosaicSelectProps<T extends string> {
 }
 
 /** select 式选项面板：点选仅暂存，「保存」时经 onSave 提交；通常置于 MosaicSheet 内 */
-export function MosaicSelect<T extends string>({
-  options,
-  stagedValue,
-  onStage,
-  onSave,
-  className,
-}: MosaicSelectProps<T>) {
+function MosaicSelectRender<T extends string>(
+  { options, stagedValue, onStage, onSave, className }: MosaicSelectProps<T>,
+  ref: Ref<ComponentRef<typeof View>>,
+) {
   const { t } = useI18n();
+  // The save button commits the staged value — a commit, so the heavier thud.
+  const haptic = useHaptic();
 
   return (
-    <View className={['w-full', className].filter(Boolean).join(' ')}>
+    <View ref={ref} className={['w-full', className].filter(Boolean).join(' ')}>
       <View className="w-full gap-1">
         {options.map((option) => {
           const isSelected = stagedValue === option.value;
@@ -40,9 +46,16 @@ export function MosaicSelect<T extends string>({
               onPress={() => onStage?.(option.value)}
               accessibilityRole="button"
               accessibilityState={{ selected: isSelected }}
-              className={`w-full flex-row items-center justify-between rounded-sm px-3 py-3 active:bg-accent/50 ${
-                isSelected ? 'bg-accent' : ''
-              }`}
+              className={[
+                // Solid tokens only: `active:bg-accent/50` never painted on
+                // native (the `/50` alpha compiles to `color-mix()`, which
+                // NativeWind can't apply to a Pressable), and `bg-accent` is
+                // the legacy shadcn alias for `primary-muted`.
+                'w-full flex-row items-center justify-between rounded-sm px-3 py-3 active:bg-primary-soft',
+                isSelected ? 'bg-primary-muted' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
             >
               <MosaicText variant="body">{option.label}</MosaicText>
               {isSelected && (
@@ -56,7 +69,10 @@ export function MosaicSelect<T extends string>({
       <MosaicButton
         variant="primary"
         size="lg"
-        onPress={onSave}
+        onPress={() => {
+          haptic('medium');
+          onSave?.();
+        }}
         className="mt-3 w-full"
       >
         {t('common.save')}
@@ -64,3 +80,12 @@ export function MosaicSelect<T extends string>({
     </View>
   );
 }
+
+/**
+ * `forwardRef` erases a function's type parameters, so the generic render
+ * function above is re-exposed through a cast: call sites keep inferring `T`
+ * from `options` while the component still forwards its ref to the root View.
+ */
+export const MosaicSelect = forwardRef(MosaicSelectRender) as <T extends string>(
+  props: MosaicSelectProps<T> & { ref?: Ref<ComponentRef<typeof View>> },
+) => ReactElement;

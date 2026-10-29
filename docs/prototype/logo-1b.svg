@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100" role="img" aria-labelledby="mosaic-logo-title mosaic-logo-desc">
+  <title id="mosaic-logo-title">Mosaic</title>
+  <desc id="mosaic-logo-desc">Mosaic app icon: four rounded tiles in sage, lavender, sky, and amber on a paper background.</desc>
+  <defs>
+    <clipPath id="mosaic-logo-clip">
+      <rect width="100" height="100" rx="22.5"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#mosaic-logo-clip)">
+    <rect width="100" height="100" fill="#FCFDF8"/>
+    <rect x="17" y="17" width="30" height="30" rx="8" fill="#93AB89"/>
+    <rect x="53" y="17" width="30" height="30" rx="8" fill="#A9A1C0"/>
+    <rect x="17" y="53" width="30" height="30" rx="8" fill="#8FBBC8"/>
+    <rect x="55" y="55" width="30" height="30" rx="8" fill="#D4A853" transform="rotate(9 70 70)"/>
+  </g>
+</svg>

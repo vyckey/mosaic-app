@@ -1,4 +1,6 @@
 import React from 'react';
+import { StyleSheet, type StyleProp, type TextStyle } from 'react-native';
+
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 import { textStyle } from './styles';
 
@@ -16,6 +18,7 @@ const Text = React.forwardRef<React.ComponentRef<'span'>, ITextProps>(
       sub,
       italic,
       highlight,
+      style,
       ...props
     }: { className?: string } & ITextProps,
     ref
@@ -33,6 +36,13 @@ const Text = React.forwardRef<React.ComponentRef<'span'>, ITextProps>(
           highlight: highlight as boolean,
           class: className,
         })}
+        // Same constraint as `ui/card`: a raw <span> cannot accept React
+        // Native's array style form — flatten it to a single object before it
+        // reaches the DOM (flatten() returns null for empty input).
+        style={
+          (StyleSheet.flatten(style as StyleProp<TextStyle>) ??
+            undefined) as React.CSSProperties | undefined
+        }
         {...props}
         ref={ref}
       />

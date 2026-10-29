@@ -21,6 +21,7 @@ export const colors = {
     100: '#E7EDE0',
     200: '#E1EBD9', // --sage2
     300: '#B6C9AA', // --sage3
+    350: '#A5BFA0', // dark-mode primary: low saturation, high lightness
     400: '#93AB89',
     500: '#74956D', // --sage
     600: '#5A7A53', // --sage-deep
@@ -62,7 +63,7 @@ export const colors = {
     200: '#E8D2C2',
     300: '#DBB8A2',
     400: '#CDA087',
-    500: '#C09077', // --clay
+    500: '#B8927E', // --clay (desaturated to sit in the sage/lavender saturation band)
     600: '#A9765C',
     700: '#8B5E49',
     800: '#6F4C3C',
@@ -85,6 +86,20 @@ export const colors = {
     700: '#655B7D',
     800: '#514A64',
     900: '#423D52',
+  },
+
+  /**
+   * Amber (警示色)
+   *
+   * warning 专用 - clay 是暖褐
+   */
+  amber: {
+    100: '#F7EBCB',
+    200: '#EDD9A2',
+    300: '#E3C47E',
+    500: '#D4A853',
+    700: '#7A5B14',
+    900: '#4A3810',
   },
 
   /**

@@ -1,74 +1,12 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
-import { View } from 'react-native';
+import { RecordsMasterPane } from './RecordsMasterPane';
 
-import { MosaicChipGroup, MosaicScreen } from '@/components/mosaic';
-import { MosaicSearchBar } from '@/components/mosaic/MosaicSearchBar';
-import { useI18n } from '@/i18n/useI18n';
-
-import { mockCategories, mockMosaicRecords } from '../mock';
-import type { RecordsView } from '../types';
-import { RecordsCalendar } from './RecordsCalendar';
-import { RecordsCategories } from './RecordsCategories';
-import { RecordsMap } from './RecordsMap';
-import { RecordsStream } from './RecordsStream';
-
+/**
+ * Records tab screen: a thin shell over `RecordsMasterPane`.
+ *
+ * The pane holds all list behavior; the tab keeps its own screen name so
+ * navigation wiring stays explicit. Records detail never splits (user
+ * decision, docs/responsive.md §3), so this shell is the pane's only host.
+ */
 export function RecordsScreen() {
-  const { t } = useI18n();
-  const [view, setView] = useState<RecordsView>('stream');
-
-  const viewSwitcher = (
-    <MosaicChipGroup
-      options={[
-        { value: 'stream', label: t('records.stream') },
-        { value: 'calendar', label: t('records.calendar') },
-        { value: 'map', label: t('records.map') },
-        { value: 'category', label: t('records.category') },
-      ]}
-      value={view}
-      onChange={(value) => setView(value as RecordsView)}
-      scrollable
-    />
-  );
-
-  if (view === 'stream') {
-    // Stream view: the FlashList IS the page scroller (a virtualized list
-    // cannot live inside MosaicScreen's ScrollView), so the search bar and
-    // view switcher ride in its header instead.
-    return (
-      <View className="flex-1 bg-background">
-        <RecordsStream
-          records={mockMosaicRecords}
-          header={
-            <>
-              <MosaicSearchBar
-                placeholder={t('search.placeholder')}
-                onPress={() => router.push('/search')}
-              />
-              <View className="mt-3">{viewSwitcher}</View>
-            </>
-          }
-        />
-      </View>
-    );
-  }
-
-  return (
-    <MosaicScreen>
-      <MosaicSearchBar
-        placeholder={t('search.placeholder')}
-        onPress={() => router.push('/search')}
-      />
-
-      <View className="mt-3">{viewSwitcher}</View>
-
-      <View className="mt-4">
-        {view === 'calendar' && <RecordsCalendar />}
-        {view === 'map' && <RecordsMap />}
-        {view === 'category' && (
-          <RecordsCategories categories={mockCategories} />
-        )}
-      </View>
-    </MosaicScreen>
-  );
+  return <RecordsMasterPane />;
 }

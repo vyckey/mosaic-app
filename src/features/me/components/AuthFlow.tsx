@@ -21,10 +21,26 @@ import { ForgotPasswordStep } from './steps/ForgotPasswordStep';
 
 type FlowState =
   | { step: 'account'; account: string }
-  | { step: 'credential'; account: string; inputType: InputType; method: CredentialMethod; mode: AuthMode }
+  | {
+      step: 'credential';
+      account: string;
+      inputType: InputType;
+      method: CredentialMethod;
+      mode: AuthMode;
+    }
   | { step: 'forgot-account'; account: string; inputType: InputType }
-  | { step: 'forgot-code'; account: string; inputType: InputType; contact: string }
-  | { step: 'forgot-password'; account: string; inputType: InputType; contact: string };
+  | {
+      step: 'forgot-code';
+      account: string;
+      inputType: InputType;
+      contact: string;
+    }
+  | {
+      step: 'forgot-password';
+      account: string;
+      inputType: InputType;
+      contact: string;
+    };
 
 // Mock backend: accounts that already exist. Login and register share one
 // entry — the real backend answers "exists?"; the prototype asks this list.
@@ -41,7 +57,10 @@ interface AuthFlowProps {
 export function AuthFlow({ onComplete }: AuthFlowProps) {
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
-  const [state, setState] = useState<FlowState>({ step: 'account', account: '' });
+  const [state, setState] = useState<FlowState>({
+    step: 'account',
+    account: '',
+  });
 
   const handleAccountChange = (account: string) => {
     setState({ step: 'account', account });
@@ -66,13 +85,17 @@ export function AuthFlow({ onComplete }: AuthFlowProps) {
   const handleSwitchMethod = (method: CredentialMethod) => {
     // Username accounts only support password login (no code login)
     setState((prev) =>
-      prev.step === 'credential' && prev.inputType !== 'username' ? { ...prev, method } : prev,
+      prev.step === 'credential' && prev.inputType !== 'username'
+        ? { ...prev, method }
+        : prev,
     );
   };
 
   const handleSwitchAccount = () => {
     setState((prev) =>
-      prev.step === 'credential' ? { step: 'account', account: prev.account } : prev,
+      prev.step === 'credential'
+        ? { step: 'account', account: prev.account }
+        : prev,
     );
   };
 
@@ -82,15 +105,29 @@ export function AuthFlow({ onComplete }: AuthFlowProps) {
       // Phone/email accounts verify with a code directly; a username account
       // first asks for its bound phone/email
       return prev.inputType === 'username'
-        ? { step: 'forgot-account', account: prev.account, inputType: prev.inputType }
-        : { step: 'forgot-code', account: prev.account, inputType: prev.inputType, contact: prev.account };
+        ? {
+            step: 'forgot-account',
+            account: prev.account,
+            inputType: prev.inputType,
+          }
+        : {
+            step: 'forgot-code',
+            account: prev.account,
+            inputType: prev.inputType,
+            contact: prev.account,
+          };
     });
   };
 
   const handleForgotContactNext = (contact: string) => {
     setState((prev) =>
       prev.step === 'forgot-account'
-        ? { step: 'forgot-code', account: prev.account, inputType: prev.inputType, contact }
+        ? {
+            step: 'forgot-code',
+            account: prev.account,
+            inputType: prev.inputType,
+            contact,
+          }
         : prev,
     );
   };
@@ -101,7 +138,12 @@ export function AuthFlow({ onComplete }: AuthFlowProps) {
     console.log('verify forgot code:', state.contact);
     setState((prev) =>
       prev.step === 'forgot-code'
-        ? { step: 'forgot-password', account: prev.account, inputType: prev.inputType, contact: prev.contact }
+        ? {
+            step: 'forgot-password',
+            account: prev.account,
+            inputType: prev.inputType,
+            contact: prev.contact,
+          }
         : prev,
     );
   };
@@ -150,7 +192,12 @@ export function AuthFlow({ onComplete }: AuthFlowProps) {
   const handleBackFromForgotPassword = () => {
     setState((prev) =>
       prev.step === 'forgot-password'
-        ? { step: 'forgot-code', account: prev.account, inputType: prev.inputType, contact: prev.contact }
+        ? {
+            step: 'forgot-code',
+            account: prev.account,
+            inputType: prev.inputType,
+            contact: prev.contact,
+          }
         : prev,
     );
   };
@@ -173,11 +220,11 @@ export function AuthFlow({ onComplete }: AuthFlowProps) {
     <View className="flex-1">
       <View
         className="min-h-11 flex-row items-center px-2"
-        style={{ paddingTop: insets.top + 4 }}
+        style={{ paddingTop: insets.top }}
       >
         {backAction && (
           <MosaicIconButton
-            variant="glass"
+            variant="surface"
             size="md"
             onPress={backAction}
             accessibilityLabel={t('common.back')}
@@ -188,49 +235,56 @@ export function AuthFlow({ onComplete }: AuthFlowProps) {
       </View>
 
       <View className="flex-1 items-center justify-center px-6 pb-12">
-        {state.step === 'account' && (
-          <AccountStep
-            account={state.account}
-            onAccountChange={handleAccountChange}
-            onNext={handleNext}
-          />
-        )}
+        {/* Form column: capped at the shared content width (420pt) so inputs
+            and buttons stay a comfortable reading length on tablets and wide
+            windows instead of stretching edge-to-edge; phones (<420pt) are
+            unaffected. `w-full` lets the cap clamp against the padded
+            container width, `items-center` keeps the narrower column centered. */}
+        <View className="w-full max-w-content items-center">
+          {state.step === 'account' && (
+            <AccountStep
+              account={state.account}
+              onAccountChange={handleAccountChange}
+              onNext={handleNext}
+            />
+          )}
 
-        {state.step === 'credential' && (
-          <CredentialStep
-            account={state.account}
-            inputType={state.inputType}
-            method={state.method}
-            mode={state.mode}
-            onSwitchMethod={handleSwitchMethod}
-            onSwitchAccount={handleSwitchAccount}
-            onForgotPassword={handleForgotPassword}
-            onSubmit={handleSubmit}
-          />
-        )}
+          {state.step === 'credential' && (
+            <CredentialStep
+              account={state.account}
+              inputType={state.inputType}
+              method={state.method}
+              mode={state.mode}
+              onSwitchMethod={handleSwitchMethod}
+              onSwitchAccount={handleSwitchAccount}
+              onForgotPassword={handleForgotPassword}
+              onSubmit={handleSubmit}
+            />
+          )}
 
-        {state.step === 'forgot-account' && (
-          <ForgotAccountStep
-            onNext={handleForgotContactNext}
-            onBackToLogin={backToLogin}
-          />
-        )}
+          {state.step === 'forgot-account' && (
+            <ForgotAccountStep
+              onNext={handleForgotContactNext}
+              onBackToLogin={backToLogin}
+            />
+          )}
 
-        {state.step === 'forgot-code' && (
-          <ForgotCodeStep
-            contact={state.contact}
-            onSubmit={handleForgotCodeVerified}
-            onBackToLogin={backToLogin}
-          />
-        )}
+          {state.step === 'forgot-code' && (
+            <ForgotCodeStep
+              contact={state.contact}
+              onSubmit={handleForgotCodeVerified}
+              onBackToLogin={backToLogin}
+            />
+          )}
 
-        {state.step === 'forgot-password' && (
-          <ForgotPasswordStep
-            account={state.account}
-            onSubmit={handleResetPassword}
-            onBackToLogin={backToLogin}
-          />
-        )}
+          {state.step === 'forgot-password' && (
+            <ForgotPasswordStep
+              account={state.account}
+              onSubmit={handleResetPassword}
+              onBackToLogin={backToLogin}
+            />
+          )}
+        </View>
       </View>
     </View>
   );

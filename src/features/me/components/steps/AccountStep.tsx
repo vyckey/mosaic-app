@@ -8,7 +8,9 @@ import {
   MosaicDivider,
   MosaicIcon,
   MosaicIconButton,
+  MosaicLogo,
   MosaicText,
+  MosaicWordmark,
 } from '@/components/mosaic';
 import { useI18n } from '@/i18n/useI18n';
 
@@ -59,13 +61,16 @@ export function AccountStep({
 
   return (
     <View className="w-full gap-6">
-      <View className="items-center gap-2">
-        <MosaicText variant="display" tone="text" weight="700">
-          {t('auth.loginTitle')}
-        </MosaicText>
-        <MosaicText variant="caption" tone="text-muted" className="mt-4">
-          {t('auth.loginSubTitle')}
-        </MosaicText>
+      {/* Brand lockup shared with the welcome page: the logo centers on the
+          wordmark + tagline block, tagline stays a muted supporting line. */}
+      <View className="w-full flex-row items-center justify-center gap-4">
+        <MosaicLogo size={64} />
+        <View className="gap-2">
+          <MosaicWordmark size={56} />
+          <MosaicText variant="caption" tone="text-muted">
+            {t('brand.tagline')}
+          </MosaicText>
+        </View>
       </View>
 
       {/* Extra breathing room below the header (parent gap alone felt tight) */}
@@ -129,7 +134,7 @@ export function AccountStep({
       {/* Social sign-in: glass circles carrying the brand-colored icon */}
       <View className="flex-row items-center justify-center gap-4">
         <MosaicIconButton
-          variant="glass"
+          variant="surface"
           size="lg"
           onPress={handleWechatLogin}
           accessibilityRole="button"
@@ -138,7 +143,7 @@ export function AccountStep({
           <MosaicIcon as={MessageCircle} size="md" tone="success" />
         </MosaicIconButton>
         <MosaicIconButton
-          variant="glass"
+          variant="surface"
           size="lg"
           onPress={handleAppleLogin}
           accessibilityRole="button"

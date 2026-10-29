@@ -1,8 +1,9 @@
 import { Clock3, Home, MessageCircle, User } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
+import { MosaicText } from '@/components/mosaic';
 import { Icon } from '@/components/ui/icon';
-import { Text } from '@/components/ui/text';
+import { useHaptic } from '@/hooks/use-haptic';
 
 export type AppTabName = 'home' | 'records' | 'chat' | 'me';
 
@@ -27,10 +28,15 @@ export function AppTab({
   onPress,
 }: AppTabProps) {
   const IconComponent = icons[name];
+  // Switching tabs is a pick, not a commit — a selection tick fits it.
+  const haptic = useHaptic();
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        haptic('selection');
+        onPress?.();
+      }}
       className="flex-1"
       accessibilityRole="tab"
       accessibilityState={{
@@ -52,14 +58,14 @@ export function AppTab({
             className={isFocused ? 'text-primary' : 'text-text-muted'}
           />
 
-          <Text
-            className={[
-              'mt-1 text-xs',
-              isFocused ? 'font-medium text-primary' : 'text-text-muted',
-            ].join(' ')}
+          <MosaicText
+            variant="tiny"
+            tone={isFocused ? 'primary' : 'text-muted'}
+            weight={isFocused ? '500' : undefined}
+            className="mt-1"
           >
             {label}
-          </Text>
+          </MosaicText>
         </View>
       )}
     </Pressable>

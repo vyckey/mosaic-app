@@ -1,8 +1,10 @@
 import { useRef, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { BlurTargetView } from 'expo-blur';
 import { router } from 'expo-router';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
+import { MosaicScreen } from '@/components/mosaic';
 import { useTheme } from '@/hooks/use-theme';
 
 import { AuthBlurProvider } from './components/auth-blur-context';
@@ -46,7 +48,9 @@ export function LoginScreen() {
   const blurTargetRef = useRef<ComponentRef<typeof View>>(null);
 
   return (
-    <View className="flex-1 bg-background">
+    // Page boundary is MosaicScreen: it owns the opaque `bg-background`
+    // canvas that the floating glass (and this page's blur target) samples.
+    <MosaicScreen>
       {/* Soft pastel blobs give the glass something to blur — glass only reads as
           glass when there is a picture behind it (design.md 5.2). Rendered with
           inline styles: className positioning/`rounded-full` proved unreliable
@@ -79,10 +83,10 @@ export function LoginScreen() {
       </BlurTargetView>
 
       <AuthBlurProvider target={blurTargetRef}>
-        <KeyboardAvoidingView
-          className="flex-1"
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        >
+        {/* react-native-keyboard-controller's avoider: `padding` now lifts on
+            Android too (RN's KeyboardAvoidingView only worked on iOS here), and
+            it animates with the keyboard instead of the JS frame updates. */}
+        <KeyboardAvoidingView className="flex-1" behavior="padding">
           <ScrollView
             className="flex-1"
             contentContainerClassName="flex-1"
@@ -92,7 +96,7 @@ export function LoginScreen() {
           </ScrollView>
         </KeyboardAvoidingView>
       </AuthBlurProvider>
-    </View>
+    </MosaicScreen>
   );
 }
 

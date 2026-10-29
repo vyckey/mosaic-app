@@ -1,127 +1,161 @@
+import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
 
 import {
-  MosaicCard,
-  MosaicList,
+  MosaicActionSheet,
+  MosaicAvatar,
   MosaicListRow,
-  MosaicSelect,
-  MosaicSheet,
 } from '@/components/mosaic';
 import { useI18n } from '@/i18n/useI18n';
+import {
+  getUsernameCooldownDays,
+  useProfileStore,
+  type Gender,
+} from '@/stores';
 
+import { SettingsInfoDialog } from './components/SettingsInfoDialog';
 import { SettingsPageShell } from './components/SettingsPageShell';
-import { useProfile, type Gender } from './profile-context';
+import { SettingsSection } from './components/SettingsSection';
 
 const GENDER_OPTIONS: { value: Gender; labelKey: string }[] = [
-  { value: 'male', labelKey: 'settings.genderMale' },
-  { value: 'female', labelKey: 'settings.genderFemale' },
-  { value: 'other', labelKey: 'settings.genderOther' },
+  { value: 'male', labelKey: 'settings.profile.genderMale' },
+  { value: 'female', labelKey: 'settings.profile.genderFemale' },
+  { value: 'other', labelKey: 'settings.profile.genderOther' },
 ];
 
 export function ProfileScreen() {
   const { t } = useI18n();
-  const { gender, setGender, birthday } = useProfile();
-  const [stagedGender, setStagedGender] = useState<Gender | undefined>(
-    undefined,
-  );
-  const [genderSheetOpen, setGenderSheetOpen] = useState(false);
+  const profile = useProfileStore();
+  const setProfile = useProfileStore((state) => state.setProfile);
 
-  const handlePlaceholderPress = () => {};
-  const notSet = t('settings.notSet');
+  const [genderSheetOpen, setGenderSheetOpen] = useState(false);
+  const [avatarPermissionVisible, setAvatarPermissionVisible] = useState(false);
+
+  const cooldownDays = getUsernameCooldownDays(profile.usernameUpdatedAt);
+  const usernameLocked = cooldownDays > 0;
 
   const genderOption = GENDER_OPTIONS.find(
-    (option) => option.value === gender,
+    (option) => option.value === profile.gender,
   );
   const genderLabel = genderOption ? t(genderOption.labelKey) : undefined;
 
-  const openGenderSheet = () => {
-    setStagedGender(gender || undefined);
-    setGenderSheetOpen(true);
-  };
+  // One component covers both states: the disc renders the image when
+  // `avatarUri` exists and falls back to the neutral person glyph otherwise.
+  const avatar = (
+    <MosaicAvatar
+      size="sm"
+      source={profile.avatarUri ? { uri: profile.avatarUri } : null}
+    />
+  );
 
-  const saveGenderSheet = () => {
-    if (stagedGender && stagedGender !== gender) {
-      setGender(stagedGender);
+  const pickAvatar = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      setAvatarPermissionVisible(true);
+      return;
     }
-    setGenderSheetOpen(false);
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+    if (!result.canceled && result.assets[0]) {
+      setProfile({ avatarUri: result.assets[0].uri });
+    }
   };
 
   return (
-    <SettingsPageShell title={t('settings.profile')}>
-      <MosaicCard>
-        <MosaicList>
-          <MosaicListRow
-            title={t('settings.username')}
-            placeholder={notSet}
-            onPress={handlePlaceholderPress}
-          />
-          <MosaicListRow
-            title={t('settings.nickname')}
-            placeholder={notSet}
-            onPress={handlePlaceholderPress}
-          />
-        </MosaicList>
-      </MosaicCard>
-
-      <MosaicCard className="mt-6">
-        <MosaicList>
-          <MosaicListRow
-            title={t('settings.signature')}
-            placeholder={notSet}
-            onPress={handlePlaceholderPress}
-          />
-        </MosaicList>
-      </MosaicCard>
-
-      <MosaicCard className="mt-6">
-        <MosaicList>
-          <MosaicListRow
-            title={t('settings.gender')}
-            value={genderLabel}
-            placeholder={genderLabel ? undefined : notSet}
-            onPress={openGenderSheet}
-          />
-          <MosaicListRow
-            title={t('settings.birthday')}
-            value={birthday || undefined}
-            placeholder={birthday ? undefined : notSet}
-            onPress={() => router.push('/settings/birthday')}
-          />
-          <MosaicListRow
-            title={t('settings.region')}
-            placeholder={notSet}
-            onPress={handlePlaceholderPress}
-          />
-          <MosaicListRow
-            title={t('settings.occupation')}
-            placeholder={notSet}
-            onPress={handlePlaceholderPress}
-          />
-          <MosaicListRow
-            title={t('settings.school')}
-            placeholder={notSet}
-            onPress={handlePlaceholderPress}
-          />
-        </MosaicList>
-      </MosaicCard>
-
-      <MosaicSheet
-        visible={genderSheetOpen}
-        onClose={saveGenderSheet}
-        title={t('settings.gender')}
-        scrollable={false}
-      >
-        <MosaicSelect
-          options={GENDER_OPTIONS.map((option) => ({
-            label: t(option.labelKey),
-            value: option.value,
-          }))}
-          stagedValue={stagedGender}
-          onStage={setStagedGender}
-          onSave={saveGenderSheet}
+    <SettingsPageShell title={t('settings.profile.title')}>
+      <SettingsSection>
+        <MosaicListRow
+          title={t('settings.profile.changeAvatar')}
+          subtitle={t('settings.profile.avatar')}
+          leading={avatar}
+          onPress={pickAvatar}
         />
-      </MosaicSheet>
+        <MosaicListRow
+          title={t('settings.profile.username')}
+          subtitle={
+            usernameLocked
+              ? t('settings.profile.usernameCooldownDays', {
+                  days: cooldownDays,
+                })
+              : undefined
+          }
+          value={profile.username}
+          disabled={usernameLocked}
+          onPress={() =>
+            router.push({
+              pathname: '/settings/profile/edit',
+              params: { field: 'username' },
+            })
+          }
+        />
+        <MosaicListRow
+          title={t('settings.profile.nickname')}
+          value={profile.nickname || undefined}
+          placeholder={t('settings.notSet')}
+          onPress={() =>
+            router.push({
+              pathname: '/settings/profile/edit',
+              params: { field: 'nickname' },
+            })
+          }
+        />
+        <MosaicListRow
+          title={t('settings.profile.bio')}
+          value={profile.bio || undefined}
+          placeholder={t('settings.profile.bioEmpty')}
+          onPress={() =>
+            router.push({
+              pathname: '/settings/profile/edit',
+              params: { field: 'bio' },
+            })
+          }
+        />
+        <MosaicListRow
+          title={t('settings.profile.registeredAt')}
+          value={profile.registeredAt}
+          chevron={false}
+        />
+      </SettingsSection>
+
+      <SettingsSection title={t('settings.profile.more')}>
+        <MosaicListRow
+          title={t('settings.profile.gender')}
+          value={genderLabel}
+          placeholder={t('settings.notSet')}
+          onPress={() => setGenderSheetOpen(true)}
+        />
+        <MosaicListRow
+          title={t('settings.profile.birthday')}
+          value={profile.birthday || undefined}
+          placeholder={t('settings.notSet')}
+          onPress={() => router.push('/settings/birthday')}
+        />
+      </SettingsSection>
+
+      {/* One tap picks the gender, writes it and closes — no staging. */}
+      <MosaicActionSheet
+        visible={genderSheetOpen}
+        title={t('settings.profile.gender')}
+        options={GENDER_OPTIONS.map((option) => ({
+          value: option.value,
+          label: t(option.labelKey),
+        }))}
+        value={profile.gender || null}
+        onSelect={(gender) => setProfile({ gender: gender as Gender })}
+        onClose={() => setGenderSheetOpen(false)}
+      />
+
+      <SettingsInfoDialog
+        visible={avatarPermissionVisible}
+        title={t('settings.profile.chooseAvatar')}
+        message={t('settings.profile.photoPermission')}
+        onClose={() => setAvatarPermissionVisible(false)}
+      />
     </SettingsPageShell>
   );
 }

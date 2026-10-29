@@ -5,6 +5,7 @@ import PhoneInput, { getNationalPhoneNumber, type ICountry } from 'rn-internatio
 import { MosaicGlass, MosaicText, type MosaicGlassProps } from '@/components/mosaic';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useI18n } from '@/i18n/useI18n';
+import { typography } from '@/theme';
 
 import { composeE164, resolveCountry } from '../../utils/phone';
 
@@ -95,9 +96,9 @@ export function PhoneAccountField({
     <View className="gap-1.5">
       <View
         className={[
-          // h-[50px] = the shared control height, same outer size as the lg
+          // h-control = the shared control height, same outer size as the lg
           // MosaicButton and the pill MosaicInput fields.
-          'h-[50px] flex-row items-center rounded-full border',
+          'h-control flex-row items-center rounded-full border',
           glass ? 'relative overflow-hidden' : 'bg-surface',
           borderClass,
         ]
@@ -132,10 +133,14 @@ export function PhoneAccountField({
             flagContainer: { backgroundColor: 'transparent', paddingHorizontal: 10 },
             caret: { color: 'var(--color-text-muted)' },
             divider: { backgroundColor: 'var(--color-border)' },
-            callingCode: { color: 'var(--color-text)', fontSize: 14, fontWeight: '500' },
+            callingCode: {
+              color: 'var(--color-text)',
+              fontSize: typography.body.fontSize,
+              fontWeight: '500',
+            },
             input: {
               color: 'var(--color-text)',
-              fontSize: 14,
+              fontSize: typography.body.fontSize,
               paddingHorizontal: 10,
               paddingVertical: 0,
             },
@@ -158,7 +163,7 @@ export function PhoneAccountField({
         />
       </View>
       {error && (
-        <MosaicText variant="tiny" tone="danger">
+        <MosaicText variant="caption" tone="danger">
           {error}
         </MosaicText>
       )}

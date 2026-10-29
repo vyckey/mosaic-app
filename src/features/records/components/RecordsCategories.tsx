@@ -31,7 +31,7 @@ function CategoryCard({ category }: CategoryCardProps) {
 
         <MosaicProgress progress={progress} className="my-1" />
 
-        <MosaicText variant="tiny" tone="text-muted">
+        <MosaicText variant="caption" tone="text-muted">
           {t('records.viewDetail')}
         </MosaicText>
       </MosaicCard>
