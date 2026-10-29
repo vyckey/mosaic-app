@@ -56,6 +56,8 @@ export function toCssVariables(theme: Theme) {
     '--color-accent-lav-muted': colors.accentLavMuted,
     '--color-accent-clay': colors.accentClay,
     '--color-accent-clay-muted': colors.accentClayMuted,
+    '--color-accent-clay-strong': colors.accentClayStrong,
+    '--color-scrim': colors.scrim,
 
     /* shadcn 命名别名，供 gluestack 生成的 ui/* 组件跟随主题切换 */
     '--color-foreground': colors.text,

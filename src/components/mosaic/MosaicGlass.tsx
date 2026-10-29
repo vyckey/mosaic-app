@@ -9,6 +9,8 @@ import {
 import { BlurView } from 'expo-blur';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useReduceTransparency } from '@/hooks/use-reduce-transparency';
+import { useTheme } from '@/hooks/use-theme';
 
 import {
   GlassView,
@@ -47,6 +49,17 @@ export interface MosaicGlassProps {
 }
 
 /**
+ * Usage rule: glass works best when there is content behind it to blur. Use it
+ * for chrome floating over images, maps or scrolling content (sheets, sticky
+ * headers after scroll). On a flat page background it degrades to a tinted
+ * veil, so screen headers that use glass controls paint their own
+ * semi-transparent band behind them (see MosaicScreenHeader).
+ *
+ * Reduce Transparency (iOS Settings → Accessibility, web
+ * `prefers-reduced-transparency`) is honoured on every tier: native Liquid
+ * Glass and the backdrop-blur fallback are skipped and the veil becomes a
+ * solid `surface` with a hairline `border` rim — no translucency anywhere.
+ *
  * Shared chrome for liquid-glass button surfaces: an absolute circular layer
  * plus a hairline rim that keeps the glass edge visible over light backgrounds.
  */
@@ -58,18 +71,26 @@ export const glassRimStyle: ViewStyle = {
   borderColor: 'rgba(255,255,255,0.55)',
 };
 
-export function MosaicGlass({
-  children,
-  className,
-  style,
-  variant = 'regular',
-  tintColor,
-  blurIntensity = 40,
-  blurTarget,
-  interactive = false,
-}: MosaicGlassProps) {
+export const MosaicGlass = React.forwardRef<
+  React.ComponentRef<typeof GlassView> | React.ComponentRef<typeof View>,
+  MosaicGlassProps
+>(function MosaicGlass(
+  {
+    children,
+    className,
+    style,
+    variant = 'regular',
+    tintColor,
+    blurIntensity = 40,
+    blurTarget,
+    interactive = false,
+  },
+  ref,
+) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
+  const theme = useTheme();
+  const reduceTransparency = useReduceTransparency();
 
   // A childless glass layer is purely decorative (a surface behind content that
   // lives outside it, e.g. sheet panels / button fills): it must never eat
@@ -78,8 +99,21 @@ export function MosaicGlass({
   const pointerEvents =
     children === undefined && !interactive ? 'none' : undefined;
 
+  // Reduce Transparency: every translucency tier is replaced by an opaque
+  // `surface` painted with a hairline `border` rim, so the glass edge stays
+  // visible without relying on a see-through fill.
+  const solidSurfaceStyle: ViewStyle = {
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.border,
+    borderWidth: StyleSheet.hairlineWidth,
+  };
+
+  // Native Liquid Glass is translucent by definition, so it is skipped while
+  // the OS "Reduce Transparency" setting is on — `isLiquidGlassAvailable()`
+  // alone cannot be trusted here, it stays `true` when the user limited glass.
   const nativeGlassAvailable =
     Platform.OS === 'ios' &&
+    !reduceTransparency &&
     isGlassEffectAPIAvailable() &&
     isLiquidGlassAvailable();
 
@@ -87,6 +121,7 @@ export function MosaicGlass({
   if (nativeGlassAvailable) {
     return (
       <GlassView
+        ref={ref}
         className={className}
         style={style}
         glassEffectStyle={variant}
@@ -99,10 +134,25 @@ export function MosaicGlass({
     );
   }
 
-  // Web: use the gluestack component's built-in backdrop-blur fallback styles
+  // Web: use the gluestack component's built-in backdrop-blur fallback styles,
+  // unless Reduce Transparency asks for an opaque surface instead of the blur.
   if (Platform.OS === 'web') {
+    if (reduceTransparency) {
+      return (
+        <View
+          ref={ref}
+          className={className}
+          pointerEvents={pointerEvents}
+          style={[{ overflow: 'hidden' }, style, solidSurfaceStyle]}
+        >
+          {children}
+        </View>
+      );
+    }
+
     return (
       <GlassView
+        ref={ref}
         className={className}
         style={style}
         glassEffectStyle={variant}
@@ -115,16 +165,19 @@ export function MosaicGlass({
   }
 
   // Android / iOS without Liquid Glass:
-  // wrap everything in an outer View so the BlurView never affects content layout.
-  const fallbackBackground =
-    tintColor ??
-    (variant === 'clear'
-      ? isDark
-        ? 'rgba(20,20,22,0.22)'
-        : 'rgba(255,255,255,0.18)'
-      : isDark
-        ? 'rgba(28,28,30,0.58)'
-        : 'rgba(255,255,255,0.62)');
+  // wrap everything in an outer View so the blur never affects content layout.
+  // With Reduce Transparency the veil (which can be as thin as 18% alpha) is
+  // replaced by an opaque surface plus a hairline rim, and no blur is drawn.
+  const fallbackBackground = reduceTransparency
+    ? theme.colors.surface
+    : (tintColor ??
+      (variant === 'clear'
+        ? isDark
+          ? 'rgba(20,20,22,0.22)'
+          : 'rgba(255,255,255,0.18)'
+        : isDark
+          ? 'rgba(28,28,30,0.58)'
+          : 'rgba(255,255,255,0.62)'));
 
   const clampedIntensity = Math.max(1, Math.min(100, blurIntensity));
   const blurTint = isDark ? 'dark' : 'light';
@@ -138,6 +191,7 @@ export function MosaicGlass({
 
   return (
     <View
+      ref={ref}
       className={className}
       pointerEvents={pointerEvents}
       style={[
@@ -146,9 +200,21 @@ export function MosaicGlass({
           backgroundColor: fallbackBackground,
         },
         style,
+        // Applied last so a translucent caller background can never override
+        // the accessibility-mandated opaque fill and rim.
+        ...(reduceTransparency
+          ? [
+              {
+                backgroundColor: theme.colors.surface,
+                borderColor: theme.colors.border,
+                borderWidth: StyleSheet.hairlineWidth,
+              } satisfies ViewStyle,
+            ]
+          : []),
       ]}
     >
-      {Platform.OS === 'android' && blurTarget ? (
+      {!reduceTransparency &&
+      (Platform.OS === 'android' && blurTarget ? (
         <BlurView
           pointerEvents="none"
           blurTarget={blurTarget}
@@ -165,11 +231,11 @@ export function MosaicGlass({
           tint={blurTint}
           style={absoluteFill}
         />
-      ) : null}
+      ) : null)}
 
       {children}
     </View>
   );
-}
+});
 
 export default MosaicGlass;

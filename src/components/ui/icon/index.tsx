@@ -27,15 +27,27 @@ const iconStyle = tva({
       'md': 'h-[18px] w-[18px]',
       'lg': 'h-5 w-5',
       'xl': 'h-6 w-6',
+      '2xl': 'h-8 w-8',
     },
   },
 });
 
 const StyledUIIcon = styled(UIIcon, { className: "style" });
 
-type IIConProps = IPrimitiveIcon &
+type BaseIconProps = IPrimitiveIcon &
   VariantProps<typeof iconStyle> &
   React.ComponentPropsWithoutRef<typeof UIIcon>;
+
+/**
+ * `size` accepts a number as well as a style-variant key: the render below
+ * branches on `typeof size === 'number'` and bypasses the variants for
+ * numeric sizes (deterministic pixel dimensions, e.g. MosaicAvatar's glyph).
+ * It is re-declared because the `VariantProps` intersection would otherwise
+ * narrow `size` back down to the string-only union.
+ */
+type IIConProps = Omit<BaseIconProps, 'size'> & {
+  size?: number | string;
+};
 
 const Icon = React.forwardRef<React.ComponentRef<typeof UIIcon>, IIConProps>(
   function Icon({ size = 'md', className, ...props }, ref) {
@@ -64,10 +76,15 @@ const Icon = React.forwardRef<React.ComponentRef<typeof UIIcon>, IIConProps>(
       <StyledUIIcon
         ref={ref}
         {...props}
-        className={iconStyle({ size, class: className })}
+        className={iconStyle({
+          // A non-variant string can only arrive here after the numeric and
+          // undefined branches above; cast so tva still sees its variant keys.
+          size: size as VariantProps<typeof iconStyle>['size'],
+          class: className,
+        })}
       />
     );
-  }
+  },
 );
 
 export { Icon };
@@ -80,7 +97,7 @@ const createIconUI = ({ ...props }: ParameterTypes) => {
     ...props,
   }) as React.ForwardRefExoticComponent<
     React.ComponentPropsWithoutRef<typeof PrimitiveIcon> &
-    React.RefAttributes<React.ComponentRef<typeof Svg>>
+      React.RefAttributes<React.ComponentRef<typeof Svg>>
   >;
 
   return React.forwardRef<React.ComponentRef<typeof Svg>>(function UIIcon(
@@ -90,7 +107,7 @@ const createIconUI = ({ ...props }: ParameterTypes) => {
       ...inComingProps
     }: VariantProps<typeof iconStyle> &
       React.ComponentPropsWithoutRef<typeof UIIconCreateIcon>,
-    ref
+    ref,
   ) {
     return (
       <UIIconCreateIcon

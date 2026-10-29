@@ -1,9 +1,14 @@
-import { Image } from 'expo-image';
-import { MapPin, User } from 'lucide-react-native';
+import { MapPin } from 'lucide-react-native';
 import { View } from 'react-native';
 
-import { MosaicText } from '@/components/mosaic';
-import { Avatar } from '@/components/ui/avatar';
+import {
+  MosaicAvatar,
+  MosaicImage,
+  MosaicImagePreview,
+  MosaicTags,
+  MosaicText,
+  useMosaicImagePreview,
+} from '@/components/mosaic';
 import { Icon } from '@/components/ui/icon';
 
 import { formatIsoDateTime } from './format';
@@ -34,6 +39,7 @@ export function MomentRecordDetail({
   const photos = content.media_ids
     .map((id) => mediaUris[id])
     .filter((url): url is string => Boolean(url));
+  const preview = useMosaicImagePreview();
   // Fullest available place label: address first, then reverse-geo levels
   const locationLabel =
     location?.address ??
@@ -44,17 +50,14 @@ export function MomentRecordDetail({
   return (
     <View>
       <View className="mt-3 flex-row items-center gap-3">
-        <Avatar className="h-12 w-12 shrink-0 bg-primary-muted">
-          {user.avatarUri ? (
-            <Image
-              source={{ uri: user.avatarUri }}
-              style={{ width: '100%', height: '100%' }}
-              contentFit="cover"
-            />
-          ) : (
-            <Icon as={User} size="lg" className="h-7 w-7 text-text-muted" />
-          )}
-        </Avatar>
+        {/* `sm` (40px disc) is the design-system size closest to the old
+            hand-rolled 48px box; the name sits right beside it, so the disc
+            stays decorative (no accessibilityLabel). */}
+        <MosaicAvatar
+          size="sm"
+          source={user.avatarUri ? { uri: user.avatarUri } : null}
+          className="shrink-0"
+        />
 
         <View className="min-w-0 flex-1">
           <MosaicText variant="body" weight="600" truncated>
@@ -76,15 +79,10 @@ export function MomentRecordDetail({
         </View>
       </View>
 
-      {tags.length > 0 && (
-        <View className="mt-4 flex-row flex-wrap items-center gap-2">
-          {tags.map((tag) => (
-            <MosaicText key={tag.id} variant="caption" tone="primary" weight="500">
-              #{tag.name}
-            </MosaicText>
-          ))}
-        </View>
-      )}
+      <MosaicTags
+        tags={tags.map((tag) => tag.name)}
+        className="mt-4"
+      />
 
       {content.text !== '' && (
         // Line-height via inline style: NativeWind resolves conflicting className
@@ -96,26 +94,38 @@ export function MomentRecordDetail({
       )}
 
       {photos.length > 0 && (
-        <View className="mt-5 flex-row flex-wrap gap-2.5">
-          {photos.map((url) => (
+        <View className="mt-5 flex-row flex-wrap gap-y-2.5">
+          {photos.map((url, index) => (
+            // Same uniform 3-column cell as the feed grid (see MomentEntryBody).
             <View
               key={url}
-              className="h-32 w-32 overflow-hidden rounded-stat bg-surface"
+              style={{
+                aspectRatio: 1,
+                marginRight: index % 3 === 2 ? 0 : '2.5%',
+              }}
+              className="w-[31.6%]"
             >
-              <Image
+              <MosaicImage
                 source={{ uri: url }}
-                style={{ width: '100%', height: '100%' }}
-                contentFit="cover"
+                onPress={() =>
+                  preview.open(
+                    photos.map((uri) => ({ uri })),
+                    index,
+                  )
+                }
               />
             </View>
           ))}
         </View>
       )}
 
+      {/* Full-screen viewer for the photos above (swipe / pinch / double-tap) */}
+      <MosaicImagePreview {...preview} />
+
       {location && locationLabel ? (
         <View className="mt-4 flex-row items-center">
           <Icon as={MapPin} size="sm" className="text-primary" />
-          <MosaicText variant="tiny" tone="text" className="ml-1.5">
+          <MosaicText variant="caption" tone="text-muted" className="ml-1.5">
             {locationLabel}
           </MosaicText>
         </View>

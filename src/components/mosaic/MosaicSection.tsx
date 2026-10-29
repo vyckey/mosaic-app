@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { forwardRef, type ComponentRef } from 'react';
 import { View } from 'react-native';
 
 type BaseViewProps = React.ComponentProps<typeof View>;
@@ -7,11 +7,10 @@ export interface MosaicSectionProps extends BaseViewProps {
   spacing?: 'none' | 'sm' | 'md' | 'lg';
 }
 
-export function MosaicSection({
-  spacing = 'md',
-  className,
-  ...props
-}: MosaicSectionProps) {
+export const MosaicSection = forwardRef<
+  ComponentRef<typeof View>,
+  MosaicSectionProps
+>(function MosaicSection({ spacing = 'md', className, ...props }, ref) {
   const spacingClassName = {
     none: 'gap-0',
     sm: 'gap-2',
@@ -22,9 +21,10 @@ export function MosaicSection({
   return (
     <View
       {...props}
+      ref={ref}
       className={['w-full', spacingClassName, className]
         .filter(Boolean)
         .join(' ')}
     />
   );
-}
+});

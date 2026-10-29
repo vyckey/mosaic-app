@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>拼图 Logo 草图</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f1f4ea;
+        --paper: #fcfdf8;
+        --ink: #2b3329;
+        --muted: #7d8779;
+        --line: #dfe5d5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, 'PingFang SC', system-ui, sans-serif;
+      }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1 {
+        font-size: 28px;
+        margin: 0 0 4px;
+      }
+      .sub {
+        color: var(--muted);
+        margin: 0 0 28px;
+        font-size: 14px;
+      }
+      section {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 0 0 4px;
+      }
+      .desc {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0 0 16px;
+        line-height: 1.6;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        align-items: flex-end;
+      }
+      .cell {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+      .cell span {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .stage {
+        border-radius: 14px;
+        padding: 14px;
+        display: flex;
+        gap: 14px;
+        align-items: flex-end;
+      }
+      .stage.light {
+        background: #e9ede2;
+      }
+      .stage.dark {
+        background: #0e110d;
+      }
+      .icon {
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.12));
+      }
+      .mark {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .word {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 20px;
+        border-radius: 14px;
+      }
+      .word.light {
+        background: #fcfdf8;
+        border: 1px solid var(--line);
+      }
+      .word.dark {
+        background: #1c211a;
+      }
+      .zh {
+        font-size: 56px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        position: relative;
+        line-height: 1;
+      }
+      .zh .dot {
+        position: absolute;
+        left: 0.8em;
+        top: -0.1em;
+        width: 0.16em;
+        height: 0.16em;
+        border-radius: 0.04em;
+        background: #b8927e;
+        transform: rotate(10deg);
+      }
+      .en {
+        font-family: Nunito, 'SF Pro Rounded', system-ui, sans-serif;
+        font-size: 56px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        line-height: 1;
+        letter-spacing: -0.5px;
+      }
+      .en svg {
+        width: 0.5em;
+        height: 0.5em;
+        margin: 0.08em 0.04em 0;
+      }
+      .tagline {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+      .dark .zh {
+        color: #edf1e5;
+      }
+      .dark .tagline {
+        color: #a2ac97;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>拼图 · Logo 草图</h1>
+      <p class="sub">
+        配色取自 src/design/colors.ts。每个方案展示：浅色图标 / 深色图标 /
+        单色（Android monochrome、iOS 着色）/ 小尺寸 48·29·20。
+      </p>
+      <div id="concepts"></div>
+
+      <section>
+        <h2>方案 3 · 文字标</h2>
+        <p class="desc">
+          用于登录页 / 开屏 / 关于页。「拼」右上加一块陶土色小砖，与方案 1
+          的强调砖呼应；英文 o 替换为 2×2 瓷砖格。
+        </p>
+        <div class="mark" id="wordmarks"></div>
+      </section>
+    </main>
+
+    <script>
+      const LIGHT = {
+        bg: '#FCFDF8',
+        ink: '#2B3329',
+        s3: '#B6C9AA',
+        s5: '#74956D',
+        s6: '#5A7A53',
+        clay: '#B8927E',
+      };
+      const DARK = {
+        bg: '#1C211A',
+        ink: '#EDF1E5',
+        s3: '#496344',
+        s5: '#74956D',
+        s6: '#A5BFA0',
+        clay: '#CDA087',
+      };
+      // Monochrome: one ink, gaps cut out with the background color
+      const MONO = {
+        bg: '#2B3329',
+        ink: '#2B3329',
+        s3: '#EDF1E5',
+        s5: '#EDF1E5',
+        s6: '#EDF1E5',
+        clay: '#EDF1E5',
+      };
+
+      const frame = (p, inner, id) => `
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <defs><clipPath id="sq-${id}"><rect width="100" height="100" rx="22.5"/></clipPath></defs>
+  <g clip-path="url(#sq-${id})">
+    <rect width="100" height="100" fill="${p.bg}"/>
+    ${inner}
+  </g>
+</svg>`;
+
+      // 1 · Today's tile: 2×2 rounded tiles, the clay one just dropped in
+      const tiles = (p, id, c = [p.s3, p.s5, p.s6, p.clay]) =>
+        frame(
+          p,
+          `
+  <rect x="17" y="17" width="30" height="30" rx="8" fill="${c[0]}"/>
+  <rect x="53" y="17" width="30" height="30" rx="8" fill="${c[1]}"/>
+  <rect x="17" y="53" width="30" height="30" rx="8" fill="${c[2]}"/>
+  <rect x="55" y="55" width="30" height="30" rx="8" fill="${c[3]}" transform="rotate(9 70 70)"/>
+`,
+          id,
+        );
+
+      // Color combos for concept 1: [tile TL, TR, BL, accent] for light and dark
+      const COMBOS = [
+        {
+          name: 'A 鼠尾草 + 陶土（原版）',
+          note: '三块绿的深浅，今天那块是暖色',
+          light: ['#B6C9AA', '#74956D', '#5A7A53', '#B8927E'],
+          dark: ['#496344', '#74956D', '#A5BFA0', '#CDA087'],
+        },
+        {
+          name: 'B 情绪四色',
+          note: '绿 / 紫 / 蓝 / 黄，对应不同心情的记录',
+          light: ['#93AB89', '#A9A1C0', '#8FBBC8', '#D4A853'],
+          dark: ['#74956D', '#8F85AD', '#72A4B3', '#E3C47E'],
+        },
+        {
+          name: 'C 暖陶土',
+          note: '暖色为主，强调砖反过来用绿',
+          light: ['#E8D2C2', '#CDA087', '#A9765C', '#74956D'],
+          dark: ['#6F4C3C', '#A9765C', '#DBB8A2', '#93AB89'],
+        },
+        {
+          name: 'D 鼠尾草 + 灰紫',
+          note: '偏安静、偏夜晚',
+          light: ['#B6C9AA', '#74956D', '#5A7A53', '#A9A1C0'],
+          dark: ['#496344', '#74956D', '#A5BFA0', '#C2BCD3'],
+        },
+      ];
+
+      // 2 · Puzzle card: a record card shaped like a puzzle piece (bottom socket, right knob) plugged into a neighbor card
+      const pieceD =
+        'M30 27 H60 a8 8 0 0 1 8 8 V42 a8 8 0 1 1 0 16 V65 a8 8 0 0 1 -8 8 H59 a6 6 0 0 0 -12 0 H30 a8 8 0 0 1 -8 -8 V35 a8 8 0 0 1 8 -8 Z';
+      // Hung on a top-left pin, the card rotates clockwise until its center sits below the pin
+      const PIN = [32.5, 37.5],
+        ANGLE = 5;
+      const pinR = (small) => (small ? 5.5 : 4.6);
+      // Content drawn on the card body; the sun and the pin hole share position and size so the two swap cleanly
+      const CARD_CONTENT = {
+        photo: {
+          name: '照片',
+          note: '山 + 太阳；太阳和钉孔同位置、同大小，两版可以无缝切换',
+          draw: (fg, ac, p, small) =>
+            `<polygon points="30,61 39,49 44,54 51,44 61,61" fill="${fg}" stroke="${fg}" stroke-width="2" stroke-linejoin="round"/><circle cx="${PIN[0]}" cy="${PIN[1]}" r="${pinR(small)}" fill="${ac}"/>`,
+        },
+        pin: {
+          name: '钉孔',
+          note: '左上角一个挖空的钉孔，像照片墙上被钉住的卡片——把这一刻钉在记忆墙上',
+          draw: (fg, ac, p, small) =>
+            `<circle cx="${PIN[0]}" cy="${PIN[1]}" r="${pinR(small)}" fill="${p.bg}"/>`,
+        },
+      };
+      // colors: [main card, neighbor card, sun?]
+      const card = (
+        p,
+        id,
+        content = CARD_CONTENT.pin,
+        small = false,
+        colors,
+      ) => {
+        const mono = p === MONO;
+        const main = colors ? colors[0] : p.s5,
+          side = colors ? colors[1] : p.s3;
+        const fg = mono ? p.bg : '#FCFDF8';
+        const ac = mono ? p.bg : colors ? (colors[2] ?? colors[1]) : p.clay;
+        return frame(
+          p,
+          `
+  <g transform="translate(50 50) scale(1.22) translate(-50 -50) translate(4 0) rotate(${ANGLE} ${PIN[0]} ${PIN[1]})">
+    <rect x="71" y="27" width="46" height="46" rx="8" fill="${side}" opacity="${mono ? 0.45 : 1}"/>
+    <path d="${pieceD}" fill="${main}" stroke="${p.bg}" stroke-width="3" paint-order="stroke"/>
+    ${content.draw(fg, ac, p, small)}
+  </g>
+`,
+          id,
+        );
+      };
+
+      // Pin cards recolored with concept 1's combos B and C: [main card, neighbor card]
+      const CARD_COLORS = [
+        {
+          name: 'B1 鼠尾草 + 天蓝',
+          note: '情绪四色里最安静的两块',
+          light: ['#93AB89', '#8FBBC8'],
+          dark: ['#74956D', '#72A4B3'],
+        },
+        {
+          name: 'B3 天蓝 + 灰紫',
+          note: '偏冷、偏清爽',
+          light: ['#8FBBC8', '#A9A1C0'],
+          dark: ['#72A4B3', '#8F85AD'],
+        },
+        {
+          name: 'B4 琥珀 + 鼠尾草',
+          note: '主卡暖黄最醒目，旁边一块品牌绿',
+          light: ['#D4A853', '#93AB89'],
+          dark: ['#E3C47E', '#74956D'],
+        },
+        {
+          name: 'C3 鼠尾草 + 陶土',
+          note: '反过来：绿色主卡，旁边一块陶土',
+          light: ['#74956D', '#CDA087'],
+          dark: ['#93AB89', '#A9765C'],
+        },
+      ];
+
+      // Three-color photo cards: [main card, neighbor card, sun]
+      const TRIO = [
+        {
+          name: 'T0 原版',
+          note: '绿 / 浅绿 / 陶土——好看但偏绿',
+          light: ['#74956D', '#B6C9AA', '#B8927E'],
+          dark: ['#74956D', '#496344', '#CDA087'],
+        },
+        {
+          name: 'T1 绿 / 天蓝 / 陶土',
+          note: '旁边那块换成天蓝，绿只剩一块',
+          light: ['#74956D', '#8FBBC8', '#B8927E'],
+          dark: ['#74956D', '#5B8998', '#CDA087'],
+        },
+        {
+          name: 'T2 绿 / 琥珀 / 陶土',
+          note: '旁边一块暖黄，最温暖',
+          light: ['#74956D', '#E3C47E', '#B8927E'],
+          dark: ['#74956D', '#D4A853', '#CDA087'],
+        },
+        {
+          name: 'T3 绿 / 灰紫 / 琥珀',
+          note: '冷暖对比，太阳换成琥珀更亮',
+          light: ['#74956D', '#A9A1C0', '#D4A853'],
+          dark: ['#74956D', '#8F85AD', '#E3C47E'],
+        },
+        {
+          name: 'T4 天蓝 / 浅绿 / 琥珀',
+          note: '主卡换成天蓝，绿退到旁边做配角',
+          light: ['#72A4B3', '#B6C9AA', '#E3C47E'],
+          dark: ['#72A4B3', '#496344', '#E3C47E'],
+        },
+      ];
+
+      // Animated card (SMIL): the pin hole fills with the sun color and mountains rise from the baseline.
+      // mode 'loop' cycles hole ↔ photo; mode 'intro' swings on the pin once, then turns into the photo and stays.
+      const EASE = '0.4 0 0.2 1';
+      const cardAnim = (p, id, mode, colors = TRIO[0].light) => {
+        const [main, side, sun] = colors,
+          r = pinR(false),
+          fg = '#FCFDF8';
+        const loop = mode === 'loop';
+        // Loop timeline (5s): hold hole → fill → hold photo → empty → hold
+        const kt = '0;0.12;0.26;0.62;0.74;1',
+          splines = Array(5).fill(EASE).join(';');
+        const L = (attr, vals, extra = '') =>
+          `<animate attributeName="${attr}" values="${vals}" keyTimes="${kt}" dur="5s" repeatCount="indefinite" calcMode="spline" keySplines="${splines}" ${extra}/>`;
+        const sunAnim = loop
+          ? L('fill', `${p.bg};${p.bg};${sun};${sun};${p.bg};${p.bg}`) +
+            `<animate attributeName="r" values="${r};${r};${r * 1.22};${r};${r}" keyTimes="0;0.12;0.19;0.26;1" dur="5s" repeatCount="indefinite"/>`
+          : `<animate attributeName="fill" from="${p.bg}" to="${sun}" begin="1.1s" dur="0.45s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="${EASE}"/>
+       <animate attributeName="r" values="${r};${r * 1.22};${r}" begin="1.1s" dur="0.5s" fill="freeze"/>`;
+        const mtAnim = loop
+          ? `<animateTransform attributeName="transform" type="scale" values="1 0.001;1 0.001;1 1;1 1;1 0.001;1 0.001" keyTimes="0;0.16;0.3;0.6;0.7;1" dur="5s" repeatCount="indefinite" calcMode="spline" keySplines="${splines}"/>`
+          : `<animateTransform attributeName="transform" type="scale" values="1 0.001;1 1.1;1 1" keyTimes="0;0.65;1" begin="1.35s" dur="0.55s" fill="freeze" calcMode="spline" keySplines="${EASE};0.4 0 0.6 1"/>`;
+        // Damped pendulum around the pin, as if the card was just hung up
+        const swing = loop
+          ? ''
+          : `<animateTransform attributeName="transform" type="rotate" values="-16 ${PIN[0]} ${PIN[1]};7 ${PIN[0]} ${PIN[1]};-3 ${PIN[0]} ${PIN[1]};1.2 ${PIN[0]} ${PIN[1]};0 ${PIN[0]} ${PIN[1]}" keyTimes="0;0.3;0.55;0.8;1" dur="1.1s" fill="freeze" calcMode="spline" keySplines="${Array(4).fill('0.45 0 0.55 1').join(';')}"/>`;
+        return frame(
+          p,
+          `
+  <g transform="translate(50 50) scale(1.22) translate(-50 -50) translate(4 0) rotate(${ANGLE} ${PIN[0]} ${PIN[1]})">
+    <g>${swing}
+      <rect x="71" y="27" width="46" height="46" rx="8" fill="${side}"/>
+      <path d="${pieceD}" fill="${main}" stroke="${p.bg}" stroke-width="3" paint-order="stroke"/>
+      <g transform="translate(0 61)"><g transform="scale(1 0.001)">${mtAnim}<g transform="translate(0 -61)">
+        <polygon points="30,61 39,49 44,54 51,44 61,61" fill="${fg}" stroke="${fg}" stroke-width="2" stroke-linejoin="round"/>
+      </g></g></g>
+      <circle cx="${PIN[0]}" cy="${PIN[1]}" r="${r}" fill="${p.bg}">${sunAnim}</circle>
+    </g>
+  </g>
+`,
+          id,
+        );
+      };
+
+      let uid = 0;
+      const icon = (size, svg) =>
+        `<div class="icon" style="width:${size}px;height:${size}px">${svg}</div>`;
+      const section = (title, desc, body) =>
+        `<section><h2>${title}</h2><p class="desc">${desc}</p>${body}</section>`;
+
+      // Showcase: big icon + 48/29/20 on light, dark and mono
+      const showcase = (title, desc, draw, small = draw) =>
+        section(
+          title,
+          desc,
+          `
+  <div class="row">${[
+    [LIGHT, 'light', '浅色'],
+    [DARK, 'dark', '深色'],
+    [MONO, 'light', '单色'],
+  ]
+    .map(
+      ([p, stage, label]) => `
+    <div class="cell"><div class="stage ${stage}">${icon(120, draw(p, uid++))}${[48, 29, 20].map((s) => icon(s, small(p, uid++))).join('')}</div><span>${label}</span></div>`,
+    )
+    .join('')}
+  </div>`,
+        );
+
+      // Variant grid: each item is a row of icons plus a name and a note
+      const variants = (title, desc, items, width, iconsFor) =>
+        section(
+          title,
+          desc,
+          `
+  <div class="row">${items
+    .map(
+      (c) => `
+    <div class="cell" style="width:${width}px;align-items:flex-start">
+      <div class="stage light" style="gap:10px">${iconsFor(c)
+        .map(([s, svg]) => icon(s, svg))
+        .join('')}</div>
+      <b style="font-size:13px">${c.name}</b><span>${c.note}</span>
+    </div>`,
+    )
+    .join('')}
+  </div>`,
+        );
+
+      document.getElementById('concepts').innerHTML = [
+        showcase(
+          '方案 1 · 「今天这一块」',
+          '2×2 圆角瓷砖，三块 sage，第四块陶土色错位倾斜——今天刚放进去的那块碎片。最适合小尺寸与 iOS 分层图标（每块一层）。',
+          tiles,
+        ),
+        variants(
+          '方案 1 · 配色组合',
+          '同一图形换不同色组。每组：浅色图标 / 深色图标 / 29px。颜色都来自 src/design/colors.ts。',
+          COMBOS,
+          230,
+          (c) => [
+            [72, tiles(LIGHT, uid++, c.light)],
+            [72, tiles(DARK, uid++, c.dark)],
+            [29, tiles(LIGHT, uid++, c.light)],
+          ],
+        ),
+        showcase(
+          '方案 2 · 「拼图卡片」',
+          '一张记录卡片本身是一块拼图（底部凹口 + 右侧凸起），凸起正插进右边另一张卡片——每条记录都能和别的记录拼起来。左上角挖一个钉孔（≤29px 时钉孔略放大），卡片挂在钉上自然向右下垂——每条记录都钉在你的记忆墙上。',
+          card,
+          (p, id) => card(p, id, CARD_CONTENT.pin, true),
+        ),
+        variants(
+          '方案 2 · 卡片内容',
+          '同一块拼图卡片，只换卡片上的内容：照片 / 钉孔。每组：浅色 / 深色 / 单色 / 29px。',
+          Object.values(CARD_CONTENT),
+          320,
+          (c) => [
+            [80, card(LIGHT, uid++, c)],
+            [80, card(DARK, uid++, c)],
+            [80, card(MONO, uid++, c)],
+            [29, card(LIGHT, uid++, c, true)],
+          ],
+        ),
+        section(
+          '方案 2 · 动效：钉孔 → 照片',
+          '太阳和钉孔同位置、同大小，所以钉孔只要「被填上颜色」就变成太阳，山再从底边升起，卡片就成了照片——空白的记录被今天填满。<b>循环</b>适合加载 / 空状态；<b>开屏</b>是卡片刚被钉上、在钉子上晃两下停稳，再变成照片并停住。<button id="replay" style="margin-left:8px">重播开屏</button>',
+          `
+    <div class="row">
+      <div class="cell"><div class="stage light">${icon(120, cardAnim(LIGHT, uid++, 'loop'))}${icon(48, cardAnim(LIGHT, uid++, 'loop'))}</div><span>循环 · 浅色</span></div>
+      <div class="cell"><div class="stage dark">${icon(120, cardAnim(DARK, uid++, 'loop', TRIO[0].dark))}${icon(48, cardAnim(DARK, uid++, 'loop', TRIO[0].dark))}</div><span>循环 · 深色</span></div>
+      <div class="cell"><div class="stage light" id="intro-light"></div><span>开屏 · 浅色</span></div>
+      <div class="cell"><div class="stage dark" id="intro-dark"></div><span>开屏 · 深色</span></div>
+    </div>`,
+        ),
+        variants(
+          '方案 2 · 钉孔卡片换色',
+          '钉孔卡片，主卡 + 旁边那块取方案 1 B / C 配色里的颜色。每组：浅色 / 深色 / 29px。',
+          CARD_COLORS,
+          230,
+          (c) => [
+            [72, card(LIGHT, uid++, CARD_CONTENT.pin, false, c.light)],
+            [72, card(DARK, uid++, CARD_CONTENT.pin, false, c.dark)],
+            [29, card(LIGHT, uid++, CARD_CONTENT.pin, true, c.light)],
+          ],
+        ),
+        variants(
+          '方案 2 · 照片三色组合',
+          '保留原版「主卡 / 旁边那块 / 太阳」三种颜色的结构，只把其中一块绿换掉。每组：浅色 / 深色 / 29px。',
+          TRIO,
+          230,
+          (c) => [
+            [72, card(LIGHT, uid++, CARD_CONTENT.photo, false, c.light)],
+            [72, card(DARK, uid++, CARD_CONTENT.photo, false, c.dark)],
+            [29, card(LIGHT, uid++, CARD_CONTENT.photo, true, c.light)],
+          ],
+        ),
+      ].join('');
+
+      // Re-inserting the SVG restarts its SMIL timeline
+      const playIntro = () => {
+        document.getElementById('intro-light').innerHTML = icon(
+          120,
+          cardAnim(LIGHT, uid++, 'intro'),
+        );
+        document.getElementById('intro-dark').innerHTML = icon(
+          120,
+          cardAnim(DARK, uid++, 'intro', TRIO[0].dark),
+        );
+      };
+      playIntro();
+      document.getElementById('replay').onclick = playIntro;
+
+      const miniGrid = (p) =>
+        `<svg viewBox="0 0 20 20"><rect x="0" y="0" width="9" height="9" rx="2.4" fill="${p.s3}"/><rect x="11" y="0" width="9" height="9" rx="2.4" fill="${p.s5}"/><rect x="0" y="11" width="9" height="9" rx="2.4" fill="${p.s6}"/><rect x="11.4" y="11.4" width="9" height="9" rx="2.4" fill="${p.clay}" transform="rotate(9 15.9 15.9)"/></svg>`;
+      const wordRow = (p, cls) => `
+  <div class="word ${cls}">
+    ${icon(64, tiles(p, uid++))}
+    <div>
+      <div class="zh">拼图<i class="dot"></i></div>
+      <div class="tagline">关于你的一切，都在这里。</div>
+    </div>
+  </div>
+  <div class="word ${cls}">
+    <div class="en" style="color:${p.ink}">m${miniGrid(p)}saic</div>
+  </div>`;
+      document.getElementById('wordmarks').innerHTML =
+        wordRow(LIGHT, 'light') + wordRow(DARK, 'dark');
+    </script>
+  </body>
+</html>

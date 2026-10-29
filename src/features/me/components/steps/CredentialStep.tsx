@@ -194,7 +194,7 @@ export function CredentialStep({
             <MosaicDivider className="flex-1" />
           </View>
           <MosaicButton
-            variant="glass"
+            variant="surface"
             size="lg"
             className="w-full"
             onPress={() =>

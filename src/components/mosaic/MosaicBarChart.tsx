@@ -1,3 +1,4 @@
+import { forwardRef, type ComponentRef } from 'react';
 import { Text, View } from 'react-native';
 
 export interface MosaicBarChartDatum {
@@ -14,16 +15,16 @@ export interface MosaicBarChartProps {
 }
 
 /** 对应原型维度 / 仪表盘 / 周报中的简易柱状图 */
-export function MosaicBarChart({
-  data,
-  height = 150,
-  className,
-}: MosaicBarChartProps) {
+export const MosaicBarChart = forwardRef<
+  ComponentRef<typeof View>,
+  MosaicBarChartProps
+>(function MosaicBarChart({ data, height = 150, className }, ref) {
   const max = Math.max(...data.map((d) => d.value), 1);
   const hasLabels = data.some((d) => d.label !== undefined);
 
   return (
     <View
+      ref={ref}
       className={['flex-row items-end gap-1.5', className]
         .filter(Boolean)
         .join(' ')}
@@ -35,7 +36,7 @@ export function MosaicBarChart({
           style={{ height: hasLabels ? height + 22 : height }}
         >
           <View
-            className="w-full rounded-t-stat bg-primary-soft"
+            className="w-full rounded-t-sm bg-primary-soft"
             style={{
               height: Math.max((datum.value / max) * height, 15),
             }}
@@ -49,4 +50,4 @@ export function MosaicBarChart({
       ))}
     </View>
   );
-}
+});

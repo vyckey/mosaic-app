@@ -4,14 +4,18 @@ import { useRef } from 'react';
 
 import { MosaicIconButton } from '@/components/mosaic';
 import { Icon } from '@/components/ui/icon';
+import { useHaptic } from '@/hooks/use-haptic';
 import { useI18n } from '@/i18n/useI18n';
 
 export function CreateButton() {
   const { t } = useI18n();
   const navigating = useRef(false);
+  // Opening the create flow is a commit, so it gets the heavier thud.
+  const haptic = useHaptic();
 
   const handlePress = () => {
     if (navigating.current) return;
+    haptic('medium');
     navigating.current = true;
     router.push('/create');
     setTimeout(() => {

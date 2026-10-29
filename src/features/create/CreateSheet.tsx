@@ -1,27 +1,28 @@
 import {
-  CalendarCheck,
-  Camera,
-  FileText,
-  Pencil,
-  Smile,
+    CalendarCheck,
+    Camera,
+    FileText,
+    Pencil,
+    Smile,
 } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 
 import {
-  glassRimStyle,
-  MosaicButton,
-  MosaicChip,
-  MosaicEmojiPicker,
-  MosaicGlass,
-  MosaicPressable,
-  MosaicSheet,
-  MosaicTags,
-  MosaicText,
-  MosaicTextArea,
+    glassRimStyle,
+    MosaicButton,
+    MosaicChip,
+    MosaicEmojiPicker,
+    MosaicGlass,
+    MosaicPressable,
+    MosaicSheet,
+    MosaicTagsEditor,
+    MosaicText,
+    MosaicTextArea,
 } from '@/components/mosaic';
 import { Icon } from '@/components/ui/icon';
 import { EMOTION_EMOJIS, getEmotionLabel } from '@/constants/emojis';
+import { useHaptic } from '@/hooks/use-haptic';
 import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n/useI18n';
 
@@ -72,7 +73,7 @@ function ModeButton({ icon, label, selected, onPress }: ModeButtonProps) {
         />
       </View>
       <MosaicText
-        variant="tiny"
+        variant="caption"
         tone={selected ? 'primary' : 'text'}
         className="mt-1"
       >
@@ -84,6 +85,8 @@ function ModeButton({ icon, label, selected, onPress }: ModeButtonProps) {
 
 export function CreateSheet({ visible, onAction, onClose }: CreateSheetProps) {
   const { t, locale } = useI18n();
+  // The primary button hands the draft over — a commit, so the heavier thud.
+  const haptic = useHaptic();
 
   const MODES: {
     key: CreateMode;
@@ -92,7 +95,7 @@ export function CreateSheet({ visible, onAction, onClose }: CreateSheetProps) {
   }[] = [
     { key: 'mood', icon: Smile, label: t('create.mood') },
     { key: 'moment', icon: Camera, label: t('create.moment') },
-    { key: 'text', icon: Pencil, label: t('create.diary') },
+    { key: 'text', icon: Pencil, label: t('create.writing') },
     { key: 'note', icon: FileText, label: t('create.note') },
     { key: 'checkin', icon: CalendarCheck, label: t('create.checkin') },
   ];
@@ -122,6 +125,7 @@ export function CreateSheet({ visible, onAction, onClose }: CreateSheetProps) {
   const isEditorMode = selectedMode === 'text' || selectedMode === 'note';
 
   const handleSave = () => {
+    haptic('medium');
     const draft =
       selectedMode === 'mood'
         ? (selectedMood ?? '')
@@ -153,13 +157,13 @@ export function CreateSheet({ visible, onAction, onClose }: CreateSheetProps) {
 
       {selectedMode === 'mood' && (
         <>
-          <MosaicText variant="tiny" tone="text-muted" className="mb-2 mt-3">
+          <MosaicText variant="caption" tone="text-muted" className="mb-2 mt-3">
             {t('create.moodTitle')}
           </MosaicText>
           {/* Whole emoji strip wrapped in liquid glass */}
-          <View className="mb-4 mt-3 rounded-stat px-2 py-2">
+          <View className="mb-4 mt-3 rounded-md px-2 py-2">
             <MosaicGlass
-              className="absolute inset-0 rounded-stat"
+              className="absolute inset-0 rounded-md"
               style={glassRimStyle}
             />
             <MosaicEmojiPicker
@@ -177,7 +181,7 @@ export function CreateSheet({ visible, onAction, onClose }: CreateSheetProps) {
 
       {selectedMode === 'checkin' && (
         <>
-          <MosaicText variant="tiny" tone="text-muted" className="mb-2 mt-3">
+          <MosaicText variant="caption" tone="text-muted" className="mb-2 mt-3">
             {t('create.checkinTitle')}
           </MosaicText>
           <View className="mt-3 mb-4 flex-row flex-wrap gap-2">
@@ -197,7 +201,7 @@ export function CreateSheet({ visible, onAction, onClose }: CreateSheetProps) {
 
       {isEditorMode && (
         <>
-          <MosaicText variant="tiny" tone="text-muted" className="mb-2 mt-3">
+          <MosaicText variant="caption" tone="text-muted" className="mb-2 mt-3">
             {t('create.formatTitle')}
           </MosaicText>
           <View className="mb-4 flex-row gap-2">
@@ -214,7 +218,7 @@ export function CreateSheet({ visible, onAction, onClose }: CreateSheetProps) {
       )}
 
       {['mood', 'checkin'].includes(selectedMode) && (
-        <MosaicTags value={tags} onChange={setTags} className="mb-4" />
+        <MosaicTagsEditor value={tags} onChange={setTags} className="mb-4" />
       )}
 
       {!isEditorMode && (

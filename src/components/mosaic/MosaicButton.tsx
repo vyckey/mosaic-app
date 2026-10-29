@@ -1,14 +1,20 @@
-import React from 'react';
+import React, { forwardRef, type ComponentRef } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Text } from '@/components/ui/text';
 
-import { glassRimStyle, glassSurfaceClassName, MosaicGlass } from './MosaicGlass';
+import {
+  glassRimStyle,
+  glassSurfaceClassName,
+  MosaicGlass,
+} from './MosaicGlass';
+import { MosaicText, type MosaicTextTone, type MosaicTextVariant } from './MosaicText';
 
 type BaseButtonProps = React.ComponentProps<typeof Button>;
 
-export interface MosaicButtonProps
-  extends Omit<BaseButtonProps, 'variant' | 'size' | 'children'> {
+export interface MosaicButtonProps extends Omit<
+  BaseButtonProps,
+  'variant' | 'size' | 'children'
+> {
   /**
    * Plain-string children automatically get the variant's font size and
    * foreground color. Composite children (icons, fragments, components) are
@@ -20,10 +26,17 @@ export interface MosaicButtonProps
    */
   children?: React.ReactNode;
   /**
-   * glass = liquid-glass pill (transparent; for screen-header actions).
-   * The other variants map onto the matching gluestack button styles.
+   * surface = solid pill with a hairline border (screen-header actions over a
+   * flat page background); glass = liquid-glass pill, only over images / maps /
+   * scrolling content (see MosaicGlass). The other variants map onto the matching gluestack button styles.
    */
-  variant?: 'primary' | 'secondary' | 'ghost' | 'destructive' | 'glass';
+  variant?:
+    | 'primary'
+    | 'secondary'
+    | 'ghost'
+    | 'destructive'
+    | 'surface'
+    | 'glass';
   /**
    * Label tone for the glass variant: `primary` paints the label in the sage
    * accent so a glass CTA keeps the emphasis without a solid fill.
@@ -40,7 +53,7 @@ export interface MosaicButtonProps
 
 type NonGlassVariant = Exclude<
   NonNullable<MosaicButtonProps['variant']>,
-  'glass'
+  'glass' | 'surface'
 >;
 
 interface VariantConfig {
@@ -52,8 +65,8 @@ interface VariantConfig {
    * conflicting utilities are last-wins: these reliably override gluestack.
    */
   className: string;
-  /** Foreground applied to plain-string labels */
-  textClassName: string;
+  /** Foreground applied to plain-string labels (MosaicText tone) */
+  textTone: MosaicTextTone;
 }
 
 /**
@@ -63,27 +76,29 @@ interface VariantConfig {
 const variantConfig: Record<NonGlassVariant, VariantConfig> = {
   primary: {
     base: 'default',
-    className: 'data-[active=true]:bg-primary-strong',
-    textClassName: 'text-primary-foreground',
+    className:
+      'bg-primary-strong data-[active=true]:bg-primary-muted-foreground',
+    textTone: 'primary-foreground',
   },
   secondary: {
     base: 'secondary',
     className: 'bg-secondary data-[active=true]:bg-surface-muted',
-    textClassName: 'text-secondary-foreground',
+    textTone: 'secondary-foreground',
   },
   ghost: {
     base: 'ghost',
     className: 'bg-transparent data-[active=true]:bg-primary-muted',
-    textClassName: 'text-text',
+    textTone: 'text',
   },
   destructive: {
     base: 'destructive',
-    // Pressed shade of the danger hue (rose700 light / rose200 dark). The ramp
-    // only ships a "-muted-foreground" entry at that strength, and it mirrors
-    // primary's primaryStrong pressed state; a muted background here would
-    // leave white labels unreadable.
-    className: 'data-[active=true]:bg-danger-muted-foreground',
-    textClassName: 'text-danger-foreground',
+    // Explicit background on both schemes: the gluestack base paints
+    // `dark:bg-destructive/60`, and an alpha modifier on a CSS variable does not
+    // resolve on native, which left the dark-mode button fully transparent.
+    // Pressed shade dims instead of swapping shade: danger is already the
+    // deepest rose step that keeps the solid label legible.
+    className: 'bg-danger dark:bg-danger data-[active=true]:opacity-85',
+    textTone: 'danger-foreground',
   },
 };
 
@@ -97,37 +112,50 @@ const variantConfig: Record<NonGlassVariant, VariantConfig> = {
 const sizeClassName: Record<NonNullable<MosaicButtonProps['size']>, string> = {
   sm: 'h-8 px-3',
   md: 'h-11 px-4',
-  lg: 'h-[50px] px-5',
+  lg: 'h-control px-5',
 };
 
-const sizeTextClassName: Record<NonNullable<MosaicButtonProps['size']>, string> =
-  {
-    sm: 'text-xs',
-    md: 'text-sm',
-    lg: 'text-sm',
-  };
+/** Typography variant of the plain-string label for each button size */
+const sizeTextVariant: Record<
+  NonNullable<MosaicButtonProps['size']>,
+  MosaicTextVariant
+> = {
+  sm: 'tiny',
+  md: 'caption',
+  lg: 'caption',
+};
 
-export function MosaicButton({
-  variant = 'primary',
-  tone = 'default',
-  size = 'md',
-  className,
-  children,
-  ...props
-}: MosaicButtonProps) {
+export const MosaicButton = forwardRef<
+  ComponentRef<typeof Button>,
+  MosaicButtonProps
+>(function MosaicButton(
+  {
+    variant = 'primary',
+    tone = 'default',
+    size = 'md',
+    className,
+    children,
+    ...props
+  },
+  ref,
+) {
   const isPlainLabel = typeof children === 'string';
 
   // Liquid-glass variant: an absolute, touch-transparent glass layer paints
   // behind the label (glassSurfaceClassName = inset-0; a childless MosaicGlass
   // sets pointerEvents="none", so presses and scrolls pass through untouched).
-  if (variant === 'glass') {
+  if (variant === 'glass' || variant === 'surface') {
     return (
       <Button
+        ref={ref}
         {...props}
         variant="ghost"
         size="default"
         className={[
-          'justify-center overflow-hidden rounded-full bg-transparent',
+          'justify-center overflow-hidden rounded-full',
+          variant === 'surface'
+            ? 'border border-border bg-surface'
+            : 'bg-transparent',
           sizeClassName[size],
           'data-[active=true]:bg-primary-muted',
           className,
@@ -135,17 +163,20 @@ export function MosaicButton({
           .filter(Boolean)
           .join(' ')}
       >
-        <MosaicGlass className={glassSurfaceClassName} style={glassRimStyle} />
+        {variant === 'glass' && (
+          <MosaicGlass
+            className={glassSurfaceClassName}
+            style={glassRimStyle}
+          />
+        )}
         {isPlainLabel ? (
-          <Text
-            className={[
-              'font-semibold',
-              sizeTextClassName[size],
-              tone === 'primary' ? 'text-primary' : 'text-text',
-            ].join(' ')}
+          <MosaicText
+            variant={sizeTextVariant[size]}
+            weight="600"
+            tone={tone === 'primary' ? 'primary' : 'text'}
           >
             {children}
-          </Text>
+          </MosaicText>
         ) : (
           children
         )}
@@ -157,6 +188,7 @@ export function MosaicButton({
 
   return (
     <Button
+      ref={ref}
       {...props}
       variant={config.base}
       size="default"
@@ -170,18 +202,16 @@ export function MosaicButton({
         .join(' ')}
     >
       {isPlainLabel ? (
-        <Text
-          className={[
-            'font-semibold',
-            sizeTextClassName[size],
-            config.textClassName,
-          ].join(' ')}
+        <MosaicText
+          variant={sizeTextVariant[size]}
+          weight="600"
+          tone={config.textTone}
         >
           {children}
-        </Text>
+        </MosaicText>
       ) : (
         children
       )}
     </Button>
   );
-}
+});

@@ -7,7 +7,9 @@ import { Icon } from '@/components/ui/icon';
 import type { TodayWeather } from '../types';
 
 interface TodayHeaderProps {
+  /** Pre-formatted day label, e.g. 「12月17日」 / "12/17" */
   date: string;
+  /** Pre-formatted weekday label, e.g. 「周六」 / "Sat" */
   weekday: string;
   weather: TodayWeather;
 }

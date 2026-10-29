@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 
-export type MosaicIconSize = 'xs' | 'sm' | 'md' | 'lg';
+export type MosaicIconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 export type MosaicIconTone =
   | 'text'
@@ -41,6 +41,7 @@ const badgeSizeClassName: Record<MosaicIconSize, string> = {
   sm: 'h-8 w-8',
   md: 'h-9 w-9',
   lg: 'h-10 w-10',
+  xl: 'h-14 w-14',
 };
 
 export function MosaicIcon({
@@ -53,7 +54,7 @@ export function MosaicIcon({
   const iconElement = (
     <Icon
       as={as}
-      size={size === 'xs' ? '2xs' : size}
+      size={size === 'xs' ? '2xs' : size === 'xl' ? '2xl' : size}
       className={[toneClassName[tone], className].filter(Boolean).join(' ')}
     />
   );

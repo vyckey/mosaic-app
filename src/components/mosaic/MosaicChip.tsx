@@ -1,9 +1,15 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { X } from 'lucide-react-native';
+import { forwardRef, type ComponentRef } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
+import { useHaptic } from '@/hooks/use-haptic';
 import { useI18n } from '@/i18n/useI18n';
+import { MosaicText } from './MosaicText';
+
+/** Chip size levels: `sm` is the compact default, `md` is one step larger. */
+export type MosaicChipSize = 'sm' | 'md';
 
 export interface MosaicChipProps {
   label: string;
@@ -15,27 +21,69 @@ export interface MosaicChipProps {
   onPress?: () => void;
   /** 右侧删除按钮（最近搜索等可删除标签场景），点击不触发 onPress */
   onRemove?: () => void;
+  /** 尺寸档位；默认 sm 保持原有的紧凑外观 */
+  size?: MosaicChipSize;
   className?: string;
 }
 
+interface ChipSizeConfig {
+  /** Horizontal/vertical padding when the chip has no remove button */
+  container: string;
+  /** Padding when a remove button sits on the right, so the X hugs the edge */
+  removable: string;
+  text: string;
+  /** Icon size token matching the label scale */
+  icon: 'xs' | 'sm';
+}
+
+const sizeConfig: Record<MosaicChipSize, ChipSizeConfig> = {
+  sm: {
+    container: 'px-3 py-1.5',
+    removable: 'pl-3 pr-1.5 py-1.5',
+    text: 'text-tiny',
+    icon: 'xs',
+  },
+  md: {
+    container: 'px-3.5 py-2',
+    removable: 'pl-3.5 pr-2 py-2',
+    text: 'text-caption',
+    icon: 'sm',
+  },
+};
+
 /** 对应原型 .chip：圆角小胶囊，用于筛选 / 标签 / 轻操作 */
-export function MosaicChip({
-  label,
-  emoji,
-  icon,
-  active = false,
-  onPress,
-  onRemove,
-  className,
-}: MosaicChipProps) {
+export const MosaicChip = forwardRef<
+  ComponentRef<typeof View> | ComponentRef<typeof Pressable>,
+  MosaicChipProps
+>(function MosaicChip(
+  {
+    label,
+    emoji,
+    icon,
+    active = false,
+    onPress,
+    onRemove,
+    size = 'sm',
+    className,
+  },
+  ref,
+) {
   const { t } = useI18n();
-  const textClassName = active ? 'text-primary-foreground' : 'text-text';
+  const config = sizeConfig[size];
+  // Tapping the pill picks it (selection); removing it is a delete (medium).
+  const haptic = useHaptic();
+  // Colour class for the emoji/icon glyphs (they take no `tone` of their own).
+  // The label must NOT use this: MosaicText always appends its own tone class,
+  // so passing `text-primary-foreground` in className would leave two competing
+  // colour classes on one element — `.text-text` is generated later in the
+  // compiled CSS and wins, rendering the selected label dark. The label
+  // switches via `tone` instead, so exactly one colour class is ever present.
+  const glyphClassName = active ? 'text-primary-foreground' : 'text-text';
 
   const rowClassName = [
-    'flex-row items-center justify-center gap-1 rounded-full py-1.5',
-    // 有删除按钮时收窄右侧内边距，让 X 贴近边缘更平衡
-    onRemove ? 'pl-3 pr-1.5' : 'px-3',
-    active ? 'bg-primary' : 'bg-primary-muted',
+    'flex-row items-center justify-center gap-1 rounded-full',
+    onRemove ? config.removable : config.container,
+    active ? 'bg-primary-strong' : 'bg-primary-muted', // sage600: white label 4.8:1
     className,
   ]
     .filter(Boolean)
@@ -43,36 +91,61 @@ export function MosaicChip({
 
   const content = (
     <>
-      {emoji && <Text className={`text-xs ${textClassName}`}>{emoji}</Text>}
-      {icon && <Icon as={icon} size="xs" className={textClassName} />}
+      {emoji && (
+        <Text
+          className={[config.text, glyphClassName].filter(Boolean).join(' ')}
+        >
+          {emoji}
+        </Text>
+      )}
+      {icon && <Icon as={icon} size={config.icon} className={glyphClassName} />}
 
-      <Text className={`text-xs ${textClassName}`}>{label}</Text>
+      {/* `tone` carries the colour so only one colour class is ever applied */}
+      <MosaicText
+        variant="caption"
+        tone={active ? 'primary-foreground' : 'text'}
+        className={config.text}
+      >
+        {label}
+      </MosaicText>
 
       {onRemove && (
         <Pressable
-          onPress={onRemove}
+          onPress={() => {
+            haptic('medium');
+            onRemove?.();
+          }}
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel={t('common.delete')}
+          accessibilityState={{ selected: active }}
           className="pl-0.5 active:opacity-70"
         >
-          <Icon as={X} size="xs" className={textClassName} />
+          <Icon as={X} size={config.icon} className={glyphClassName} />
         </Pressable>
       )}
     </>
   );
 
   if (!onPress) {
-    return <View className={rowClassName}>{content}</View>;
+    return (
+      <View ref={ref} className={rowClassName}>
+        {content}
+      </View>
+    );
   }
 
   return (
     <Pressable
-      onPress={onPress}
+      ref={ref}
+      onPress={() => {
+        haptic('selection');
+        onPress?.();
+      }}
       accessibilityRole="button"
-      className={`${rowClassName} active:opacity-80`}
+      className={[rowClassName, 'active:opacity-80'].filter(Boolean).join(' ')}
     >
       {content}
     </Pressable>
   );
-}
+});

@@ -34,6 +34,9 @@ export function ThemedText({
   const typeClassName = typeClassNames[type];
 
   return (
-    <Text className={`${typeClassName} ${className ?? ''}`.trim()} {...props} />
+    <Text
+      className={[typeClassName, className].filter(Boolean).join(' ')}
+      {...props}
+    />
   );
 }

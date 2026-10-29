@@ -2,8 +2,8 @@ import { colors } from '@/design/colors';
 
 import { radius } from './radius';
 import { spacing } from './spacing';
-import { typography } from './typography';
 import type { Theme } from './types';
+import { typography } from './typography';
 
 /**
  * Light theme — 鼠尾草风格（与 docs/mosaic-prototype-v2.html 的 :root 对齐）
@@ -14,13 +14,16 @@ export const lightTheme: Theme = {
     backgroundMuted: colors.moss[200], // --paper2 #edf1e5
     backgroundSubtle: colors.moss[200],
 
-    surface: colors.moss[50], // --paper #fcfdf8
+    surface: colors.white, // lifted off the moss100 canvas so cards read as cards
     surfaceMuted: colors.moss[200],
 
     text: colors.moss[900], // --ink #2b3329
-    textMuted: colors.moss[600], // --muted #7d8779
-    textSubtle: colors.moss[500],
-    textDisabled: colors.moss[400],
+    // Contrast pass: one step darker each so muted text stays legible on
+    // the moss[100] background; disabled keeps a lower but still
+    // distinguishable tone
+    textMuted: colors.moss[700], // was moss[600] (#7d8779)
+    textSubtle: colors.moss[600], // non-critical hints only
+    textDisabled: colors.moss[500], // disabled may be low-contrast but must stay legile
 
     primary: colors.sage[500], // --sage #74956d
     primaryForeground: colors.white,
@@ -43,12 +46,12 @@ export const lightTheme: Theme = {
     successMuted: colors.sage[100],
     successMutedForeground: colors.sage[700],
 
-    warning: colors.clay[500],
-    warningForeground: colors.white,
-    warningMuted: colors.clay[100],
-    warningMutedForeground: colors.clay[700],
+    warning: colors.amber[500],
+    warningForeground: colors.moss[950],
+    warningMuted: colors.amber[100],
+    warningMutedForeground: colors.amber[700],
 
-    danger: colors.rose[500],
+    danger: colors.rose[700], // white label 5.4:1
     dangerForeground: colors.white,
     dangerMuted: colors.rose[100],
     dangerMutedForeground: colors.rose[700],
@@ -62,6 +65,9 @@ export const lightTheme: Theme = {
     accentLavMuted: colors.lavender[100], // .lav #ece9f3
     accentClay: colors.clay[500], // --clay #c09077
     accentClayMuted: colors.clay[100], // .clay #f2e6dc
+    accentClayStrong: colors.clay[700],
+
+    scrim: 'rgba(28, 33, 26, 0.4)', // moss950 @40% - warm, not pure black
   },
 
   radius,
@@ -69,33 +75,33 @@ export const lightTheme: Theme = {
   spacing,
 
   shadows: {
-    card: {
+    raised: {
       shadowColor: '#4A5840',
-      shadowOffset: { width: 0, height: 12 },
-      shadowOpacity: 0.1,
-      shadowRadius: 28,
-      elevation: 3,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.06,
+      shadowRadius: 8,
+      elevation: 1,
     },
-    popover: {
+    floating: {
       shadowColor: '#413F36',
-      shadowOffset: { width: 0, height: 8 },
+      shadowOffset: { width: 0, height: 6 },
       shadowOpacity: 0.12,
-      shadowRadius: 24,
+      shadowRadius: 16,
       elevation: 6,
+    },
+    overlay: {
+      shadowColor: '#4A5840',
+      shadowOffset: { width: 0, height: -8 },
+      shadowOpacity: 0.14,
+      shadowRadius: 24,
+      elevation: 12,
     },
     fab: {
       shadowColor: '#5E7A62',
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.3,
-      shadowRadius: 20,
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.28,
+      shadowRadius: 16,
       elevation: 6,
-    },
-    sheet: {
-      shadowColor: '#4A5840',
-      shadowOffset: { width: 0, height: -8 },
-      shadowOpacity: 0.12,
-      shadowRadius: 24,
-      elevation: 12,
     },
   },
 };
