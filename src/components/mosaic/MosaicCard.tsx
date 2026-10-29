@@ -1,4 +1,4 @@
-import React from 'react';
+import { forwardRef, type ComponentRef } from 'react';
 import { Platform, type ViewStyle } from 'react-native';
 
 import { Card } from '@/components/ui/card';
@@ -14,9 +14,21 @@ export type MosaicCardTone =
   | 'clay' // .clay 陶土底（人生故事）
   | 'insight'; // 左侧 4px 鼠尾草强调条（AI 发现）
 
+/**
+ * Elevation tier (theme shadows): `flat` = no shadow, for lists and blocks nested
+ * in another card; `raised` = default card; `floating` = lifted content.
+ */
+export type MosaicCardElevation = 'flat' | 'raised' | 'floating';
+
+/** Inner padding levels: `card` = 18px (default), `compact` = 12px, `none` = caller-managed. */
+export type MosaicCardPadded = 'none' | 'card' | 'compact';
+
 export interface MosaicCardProps extends BaseCardProps {
   tone?: MosaicCardTone;
-  padded?: boolean;
+  /** Inner padding level; defaults to `card` (18px). */
+  padded?: MosaicCardPadded;
+  /** Shadow tier; defaults to `raised`. */
+  elevation?: MosaicCardElevation;
 }
 
 const toneClassName: Record<MosaicCardTone, string> = {
@@ -28,26 +40,39 @@ const toneClassName: Record<MosaicCardTone, string> = {
   insight: 'bg-surface border-border border-l-4 border-l-primary',
 };
 
-export function MosaicCard({
-  tone = 'default',
-  padded = true,
-  className,
-  style,
-  ...props
-}: MosaicCardProps) {
+const paddedClassName: Record<MosaicCardPadded, string> = {
+  none: '',
+  card: 'p-lg',
+  compact: 'p-3',
+};
+
+export const MosaicCard = forwardRef<
+  ComponentRef<typeof Card>,
+  MosaicCardProps
+>(function MosaicCard(
+  {
+    tone = 'default',
+    padded = 'card',
+    elevation = 'raised',
+    className,
+    style,
+    ...props
+  },
+  ref,
+) {
   const theme = useTheme();
   const isWeb = Platform.OS === 'web';
-  const shadowStyle: ViewStyle | undefined = isWeb
-    ? undefined
-    : theme.shadows.card;
+  const shadowStyle: ViewStyle | undefined =
+    isWeb || elevation === 'flat' ? undefined : theme.shadows[elevation];
 
   return (
     <Card
+      ref={ref}
       {...props}
       style={shadowStyle ? [shadowStyle, style] : style}
       className={[
-        'gap-0 rounded-card border',
-        padded && 'p-[18px]',
+        'gap-0 rounded-lg border',
+        paddedClassName[padded],
         toneClassName[tone],
         className,
       ]
@@ -55,4 +80,4 @@ export function MosaicCard({
         .join(' ')}
     />
   );
-}
+});

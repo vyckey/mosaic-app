@@ -1,3 +1,4 @@
+import { forwardRef, type ComponentRef } from 'react';
 import { View } from 'react-native';
 
 export type MosaicDividerTone = 'border' | 'border-muted' | 'primary' | 'border-strong';
@@ -15,13 +16,13 @@ const toneClassName: Record<MosaicDividerTone, string> = {
   'border-strong': 'bg-border-strong',
 };
 
-export function MosaicDivider({
-  tone = 'border',
-  vertical = false,
-  className,
-}: MosaicDividerProps) {
+export const MosaicDivider = forwardRef<
+  ComponentRef<typeof View>,
+  MosaicDividerProps
+>(function MosaicDivider({ tone = 'border', vertical = false, className }, ref) {
   return (
     <View
+      ref={ref}
       className={[
         toneClassName[tone],
         vertical ? 'h-full w-px' : 'h-px w-full',
@@ -31,4 +32,4 @@ export function MosaicDivider({
         .join(' ')}
     />
   );
-}
+});

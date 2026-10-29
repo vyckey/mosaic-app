@@ -68,30 +68,36 @@ export interface ThemeColors {
   /** 强调色：陶土（人生故事 / 地图 pin 卡片） */
   accentClay: string;
   accentClayMuted: string;
+  /** Deep clay for solid fills carrying white text (map pins) */
+  accentClayStrong: string;
+
+  /** Modal / Shee backdop. Opaqueu-alpha: alpha modifiers on CSS vars don't resolve on native */
+  scrim: string;
 }
 
 /** 圆角 token，对应原型：tile 12 / btn 14 / stat 16 / card 22 / sheet 32 */
 export interface ThemeRadius {
-  tile: number;
-  btn: number;
-  stat: number;
-  card: number;
-  sheet: number;
+  sm: number;
+  md: number;
+  lg: number;
+  xl: number;
   full: number;
 }
 
 export interface TypographyToken {
   fontSize: number;
   lineHeight: number;
-  fontWeight?: '400' | '500' | '600' | '700' | '800';
+  fontWeight?: '300' | '400' | '500' | '600' | '700' | '800';
   letterSpacing?: number;
 }
 
 /**
  * 字体 token，对应原型：
- * h1 28 / h2 20 / h3 16 / p 14 / .muted 13 / .tiny 12，micro 10 用于图片角标等叠层文字
+ * headline 36（板块标题）/ h1 28 / h2 20 / h3 16 / p 14 / .muted 13 / .tiny 12，
+ * micro 10 用于图片角标等叠层文字
  */
 export interface ThemeTypography {
+  headline: TypographyToken;
   display: TypographyToken;
   title: TypographyToken;
   subtitle: TypographyToken;
@@ -109,23 +115,25 @@ export interface ThemeSpacing {
   lg: number;
   xl: number;
   '2xl': number;
+  /** Section spacing (48) */
+  '3xl': number;
   /** 页面左右留白（原型 .content padding 18） */
   page: number;
   /** 卡片内边距（原型 .card padding 18） */
   card: number;
-  /** 卡片之间的垂直间距（原型 .card margin 12） */
+  /** Gap between cards (16) */
   cardGap: number;
 }
 
 export interface ThemeShadows {
-  /** 卡片（原型 --shadow: 0 12px 28px rgba(74,88,64,.1)） */
-  card: ShadowToken;
-  /** 浮层：quick composer / 导航条 */
-  popover: ShadowToken;
-  /** FAB */
+  /** Cards */
+  raised: ShadowToken;
+  /** Popvers, composer bar, dialogs, tab capsule */
+  floating: ShadowToken;
+  /** Bottom sheets (casts upward) */
+  overlay: ShadowToken;
+  /** FAB: `floating` with the brand-tinted shadow color */
   fab: ShadowToken;
-  /** 底部弹层 */
-  sheet: ShadowToken;
 }
 
 export interface Theme {

@@ -1,7 +1,9 @@
-import type { ReactNode } from 'react';
+import { serifFontFamily } from '@/theme/typography';
+import { forwardRef, type ComponentRef, type ReactNode } from 'react';
 import { Text as RNText, type TextProps } from 'react-native';
 
 export type MosaicTextVariant =
+  | 'headline'
   | 'display'
   | 'title'
   | 'subtitle'
@@ -20,7 +22,7 @@ export type MosaicTextTone =
   | 'success'
   | 'warning';
 
-export type MosaicTextWeight = '400' | '500' | '600' | '700';
+export type MosaicTextWeight = '300' | '400' | '500' | '600' | '700';
 
 export interface MosaicTextProps extends TextProps {
   variant?: MosaicTextVariant;
@@ -31,6 +33,7 @@ export interface MosaicTextProps extends TextProps {
 }
 
 const variantClassName: Record<MosaicTextVariant, string> = {
+  headline: 'text-headline leading-none',
   display: 'text-display leading-none',
   title: 'text-title leading-none',
   subtitle: 'text-subtitle leading-none',
@@ -38,6 +41,11 @@ const variantClassName: Record<MosaicTextVariant, string> = {
   caption: 'text-caption leading-none',
   tiny: 'text-tiny leading-none',
 };
+
+const serifVariants: ReadonlySet<MosaicTextVariant> = new Set([
+  'headline',
+  'display',
+]);
 
 const toneClassName: Record<MosaicTextTone, string> = {
   text: 'text-text',
@@ -52,36 +60,51 @@ const toneClassName: Record<MosaicTextTone, string> = {
 };
 
 const weightClassName: Record<MosaicTextWeight, string> = {
+  '300': 'font-light',
   '400': 'font-normal',
   '500': 'font-medium',
   '600': 'font-semibold',
   '700': 'font-bold',
 };
 
-export function MosaicText({
-  variant = 'body',
-  tone = 'text',
-  weight,
-  truncated,
-  className,
-  children,
-  ...props
-}: MosaicTextProps) {
+export const MosaicText = forwardRef<
+  ComponentRef<typeof RNText>,
+  MosaicTextProps
+>(function MosaicText(
+  {
+    variant = 'body',
+    tone = 'text',
+    weight,
+    truncated,
+    className,
+    children,
+    style,
+    ...props
+  },
+  ref,
+) {
   return (
     <RNText
+      ref={ref}
       className={[
         variantClassName[variant],
         toneClassName[tone],
+        'will-change-variable',
         weight && weightClassName[weight],
         truncated && 'truncate',
         className,
       ]
         .filter(Boolean)
         .join(' ')}
+      style={
+        serifVariants.has(variant)
+          ? [{ fontFamily: serifFontFamily }, style]
+          : style
+      }
       numberOfLines={truncated ? 1 : undefined}
       {...props}
     >
       {children}
     </RNText>
   );
-}
+});

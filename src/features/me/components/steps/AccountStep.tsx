@@ -129,7 +129,7 @@ export function AccountStep({
       {/* Social sign-in: glass circles carrying the brand-colored icon */}
       <View className="flex-row items-center justify-center gap-4">
         <MosaicIconButton
-          variant="glass"
+          variant="surface"
           size="lg"
           onPress={handleWechatLogin}
           accessibilityRole="button"
@@ -138,7 +138,7 @@ export function AccountStep({
           <MosaicIcon as={MessageCircle} size="md" tone="success" />
         </MosaicIconButton>
         <MosaicIconButton
-          variant="glass"
+          variant="surface"
           size="lg"
           onPress={handleAppleLogin}
           accessibilityRole="button"

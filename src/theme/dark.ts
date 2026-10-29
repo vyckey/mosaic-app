@@ -22,12 +22,12 @@ export const darkTheme: Theme = {
     textSubtle: colors.moss[600],
     textDisabled: colors.moss[700],
 
-    primary: colors.sage[300],
+    primary: colors.sage[350],
     primaryForeground: colors.moss[950],
     primaryMuted: colors.sage[900],
     primaryMutedForeground: colors.sage[200],
     primarySoft: colors.sage[700],
-    primaryStrong: colors.sage[200],
+    primaryStrong: colors.sage[350],
 
     secondary: colors.sage[900],
     secondaryForeground: colors.moss[100],
@@ -43,10 +43,10 @@ export const darkTheme: Theme = {
     successMuted: colors.sage[900],
     successMutedForeground: colors.sage[200],
 
-    warning: colors.clay[300],
+    warning: colors.amber[300],
     warningForeground: colors.moss[950],
-    warningMuted: colors.clay[900],
-    warningMutedForeground: colors.clay[200],
+    warningMuted: colors.amber[900],
+    warningMutedForeground: colors.amber[200],
 
     danger: colors.rose[400],
     dangerForeground: colors.moss[950],
@@ -62,6 +62,9 @@ export const darkTheme: Theme = {
     accentLavMuted: colors.lavender[900],
     accentClay: colors.clay[300],
     accentClayMuted: colors.clay[900],
+    accentClayStrong: colors.clay[700],
+
+    scrim: 'rgba(0, 0, 0, 0.55)',
   },
 
   radius,
@@ -69,33 +72,33 @@ export const darkTheme: Theme = {
   spacing,
 
   shadows: {
-    card: {
+    raised: {
       shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 12 },
-      shadowOpacity: 0.35,
-      shadowRadius: 28,
-      elevation: 4,
+      shadowOffset: { width: 0, height: 0 },
+      shadowOpacity: 0,
+      shadowRadius: 0,
+      elevation: 0,
     },
-    popover: {
+    floating: {
       shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.4,
-      shadowRadius: 24,
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.2,
+      shadowRadius: 16,
       elevation: 8,
+    },
+    overlay: {
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: -8 },
+      shadowOpacity: 0.2,
+      shadowRadius: 24,
+      elevation: 16,
     },
     fab: {
       shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.45,
-      shadowRadius: 20,
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.2,
+      shadowRadius: 16,
       elevation: 8,
-    },
-    sheet: {
-      shadowColor: '#000000',
-      shadowOffset: { width: 0, height: -8 },
-      shadowOpacity: 0.4,
-      shadowRadius: 24,
-      elevation: 16,
     },
   },
 };

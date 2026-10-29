@@ -1,4 +1,10 @@
 import { Check } from 'lucide-react-native';
+import {
+  forwardRef,
+  type ComponentRef,
+  type ReactElement,
+  type Ref,
+} from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
@@ -20,17 +26,14 @@ export interface MosaicSelectProps<T extends string> {
 }
 
 /** select 式选项面板：点选仅暂存，「保存」时经 onSave 提交；通常置于 MosaicSheet 内 */
-export function MosaicSelect<T extends string>({
-  options,
-  stagedValue,
-  onStage,
-  onSave,
-  className,
-}: MosaicSelectProps<T>) {
+function MosaicSelectRender<T extends string>(
+  { options, stagedValue, onStage, onSave, className }: MosaicSelectProps<T>,
+  ref: Ref<ComponentRef<typeof View>>,
+) {
   const { t } = useI18n();
 
   return (
-    <View className={['w-full', className].filter(Boolean).join(' ')}>
+    <View ref={ref} className={['w-full', className].filter(Boolean).join(' ')}>
       <View className="w-full gap-1">
         {options.map((option) => {
           const isSelected = stagedValue === option.value;
@@ -64,3 +67,12 @@ export function MosaicSelect<T extends string>({
     </View>
   );
 }
+
+/**
+ * `forwardRef` erases a function's type parameters, so the generic render
+ * function above is re-exposed through a cast: call sites keep inferring `T`
+ * from `options` while the component still forwards its ref to the root View.
+ */
+export const MosaicSelect = forwardRef(MosaicSelectRender) as <T extends string>(
+  props: MosaicSelectProps<T> & { ref?: Ref<ComponentRef<typeof View>> },
+) => ReactElement;

@@ -1,8 +1,12 @@
-import React from 'react';
+import React, { forwardRef, type ComponentRef } from 'react';
 
 import { Button } from '@/components/ui/button';
 
-import { glassRimStyle, glassSurfaceClassName, MosaicGlass } from './MosaicGlass';
+import {
+  glassRimStyle,
+  glassSurfaceClassName,
+  MosaicGlass,
+} from './MosaicGlass';
 
 type BaseButtonProps = React.ComponentProps<typeof Button>;
 
@@ -13,9 +17,12 @@ export interface MosaicIconButtonProps extends Omit<
   children?: React.ReactNode;
   /**
    * soft = prototype .iconbtn (light sage fill, drawn as a circle);
-   * glass = circular liquid-glass surface (transparent, for screen headers).
+   * surface = solid `surface` disc + hairline border (screen headers over a flat
+   * page background, where glass has nothing to blur and disappears);
+   * glass = circular liquid-glass surface (transparent, for chrom floating over
+   * images, maps or scrolling content).
    */
-  variant?: 'soft' | 'primary' | 'ghost' | 'glass';
+  variant?: 'soft' | 'primary' | 'ghost' | 'surface' | 'glass';
   size?: 'sm' | 'md' | 'lg' | 'xl';
 }
 
@@ -28,33 +35,38 @@ const variantClassName: Record<SolidVariant, string> = {
   soft: 'bg-primary-muted data-[active=true]:bg-primary-soft',
   primary: 'bg-primary data-[active=true]:bg-primary-strong',
   ghost: 'bg-transparent data-[active=true]:bg-primary-muted',
+  surface: 'border-border bg-surface date-[active=true]:bg-primary-muted',
 };
 
 /**
  * Sizes carry no radius: every icon button is a circle (rounded-full sits on
  * each branch) — the "controls = capsule" rule of the unified radius system.
- * lg matches the shared 50dp control height (lg MosaicButton / pill inputs);
+ * sm/md/lg heights match MosaicButton's sm/md/lg (32/44/50) so one size name
+ * means one height across the button family;
  * xl is the floating create button (64 = tab bar height).
  */
-const sizeClassName: Record<NonNullable<MosaicIconButtonProps['size']>, string> =
-  {
-    sm: 'h-8 w-8',
-    md: 'h-9 w-9',
-    lg: 'h-[50px] w-[50px]',
-    xl: 'h-16 w-16',
-  };
+const sizeClassName: Record<
+  NonNullable<MosaicIconButtonProps['size']>,
+  string
+> = {
+  sm: 'h-8 w-8',
+  md: 'h-11 w-11',
+  lg: 'h-control w-control',
+  xl: 'h-16 w-16',
+};
 
-export function MosaicIconButton({
-  variant = 'soft',
-  size = 'md',
-  className,
-  children,
-  ...props
-}: MosaicIconButtonProps) {
+export const MosaicIconButton = forwardRef<
+  ComponentRef<typeof Button>,
+  MosaicIconButtonProps
+>(function MosaicIconButton(
+  { variant = 'soft', size = 'md', className, children, ...props },
+  ref,
+) {
   // Liquid-glass variant: a circular glass layer paints behind the icon.
   if (variant === 'glass') {
     return (
       <Button
+        ref={ref}
         {...props}
         variant="ghost"
         size="default"
@@ -75,6 +87,7 @@ export function MosaicIconButton({
 
   return (
     <Button
+      ref={ref}
       {...props}
       variant="ghost"
       size="default"
@@ -90,4 +103,4 @@ export function MosaicIconButton({
       {children}
     </Button>
   );
-}
+});

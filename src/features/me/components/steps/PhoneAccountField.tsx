@@ -95,9 +95,9 @@ export function PhoneAccountField({
     <View className="gap-1.5">
       <View
         className={[
-          // h-[50px] = the shared control height, same outer size as the lg
+          // h-control = the shared control height, same outer size as the lg
           // MosaicButton and the pill MosaicInput fields.
-          'h-[50px] flex-row items-center rounded-full border',
+          'h-control flex-row items-center rounded-full border',
           glass ? 'relative overflow-hidden' : 'bg-surface',
           borderClass,
         ]
@@ -132,10 +132,10 @@ export function PhoneAccountField({
             flagContainer: { backgroundColor: 'transparent', paddingHorizontal: 10 },
             caret: { color: 'var(--color-text-muted)' },
             divider: { backgroundColor: 'var(--color-border)' },
-            callingCode: { color: 'var(--color-text)', fontSize: 14, fontWeight: '500' },
+            callingCode: { color: 'var(--color-text)', fontSize: 16, fontWeight: '500' },
             input: {
               color: 'var(--color-text)',
-              fontSize: 14,
+              fontSize: 16,
               paddingHorizontal: 10,
               paddingVertical: 0,
             },

@@ -1,10 +1,9 @@
 import type { ThemeRadius } from './types';
 
 export const radius: ThemeRadius = {
-  tile: 12,
-  btn: 14,
-  stat: 16,
-  card: 22,
-  sheet: 32,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
   full: 999,
 };

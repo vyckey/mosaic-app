@@ -27,6 +27,7 @@ const iconStyle = tva({
       'md': 'h-[18px] w-[18px]',
       'lg': 'h-5 w-5',
       'xl': 'h-6 w-6',
+      '2xl': 'h-8 w-8',
     },
   },
 });
@@ -67,7 +68,7 @@ const Icon = React.forwardRef<React.ComponentRef<typeof UIIcon>, IIConProps>(
         className={iconStyle({ size, class: className })}
       />
     );
-  }
+  },
 );
 
 export { Icon };
@@ -80,7 +81,7 @@ const createIconUI = ({ ...props }: ParameterTypes) => {
     ...props,
   }) as React.ForwardRefExoticComponent<
     React.ComponentPropsWithoutRef<typeof PrimitiveIcon> &
-    React.RefAttributes<React.ComponentRef<typeof Svg>>
+      React.RefAttributes<React.ComponentRef<typeof Svg>>
   >;
 
   return React.forwardRef<React.ComponentRef<typeof Svg>>(function UIIcon(
@@ -90,7 +91,7 @@ const createIconUI = ({ ...props }: ParameterTypes) => {
       ...inComingProps
     }: VariantProps<typeof iconStyle> &
       React.ComponentPropsWithoutRef<typeof UIIconCreateIcon>,
-    ref
+    ref,
   ) {
     return (
       <UIIconCreateIcon

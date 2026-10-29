@@ -1,3 +1,5 @@
+import { forwardRef, type ComponentRef } from 'react';
+
 import { MosaicPressable } from './MosaicPressable';
 import { MosaicText } from './MosaicText';
 
@@ -12,11 +14,15 @@ export interface EmojiChipProps {
   onPress: () => void;
 }
 
-export function EmojiChip({ item, active, onPress }: EmojiChipProps) {
+export const EmojiChip = forwardRef<
+  ComponentRef<typeof MosaicPressable>,
+  EmojiChipProps
+>(function EmojiChip({ item, active, onPress }, ref) {
   return (
     <MosaicPressable
+      ref={ref}
       onPress={onPress}
-      className={`w-16 items-center rounded-btn border-2 px-1 py-1.5 ${
+      className={`w-16 items-center rounded-md border-2 px-1 py-1.5 ${
         active ? 'border-primary bg-primary-muted' : 'border-transparent'
       }`}
     >
@@ -32,4 +38,4 @@ export function EmojiChip({ item, active, onPress }: EmojiChipProps) {
       </MosaicText>
     </MosaicPressable>
   );
-}
+});

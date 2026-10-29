@@ -54,7 +54,7 @@ export function AppTab({
 
           <Text
             className={[
-              'mt-1 text-xs',
+              'mt-1 text-tiny',
               isFocused ? 'font-medium text-primary' : 'text-text-muted',
             ].join(' ')}
           >

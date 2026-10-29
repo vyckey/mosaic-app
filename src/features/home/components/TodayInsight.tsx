@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { MosaicCard, MosaicChip, MosaicText } from '@/components/mosaic';
+import { MosaicAICard, MosaicChip, MosaicSectionHeader } from '@/components/mosaic';
 import { useI18n } from '@/i18n/useI18n';
 
 interface TodayInsightProps {
@@ -11,6 +11,11 @@ interface TodayInsightProps {
   onChat?: () => void;
 }
 
+/**
+ * Home's AI insight block: section header plus the shared AI card — the
+ * highlight/detail copy is the card body, the feedback chips live in the
+ * card footer.
+ */
 export function TodayInsight({
   highlight,
   detail,
@@ -19,27 +24,26 @@ export function TodayInsight({
 }: TodayInsightProps) {
   const { t } = useI18n();
 
-  const resolvedHighlight = highlight ?? t('today.insightHighlight');
-  const resolvedDetail = detail ?? t('today.insightDetail');
+  const resolvedHighlight = highlight ?? t('home.insightHighlight');
+  const resolvedDetail = detail ?? t('home.insightDetail');
 
   return (
-    <MosaicCard tone="insight">
-      <MosaicText variant="tiny" tone="text-muted">
-        {t('today.aiInsight')}
-      </MosaicText>
+    <View>
+      <MosaicSectionHeader
+        title={t('home.aiInsight')}
+        size="md"
+        className="mb-3"
+      />
 
-      <MosaicText variant="body" tone="text" weight="600" className="mt-3">
-        {resolvedHighlight}
-      </MosaicText>
-
-      <MosaicText variant="body" tone="text-muted" className="mt-1">
-        {resolvedDetail}
-      </MosaicText>
-
-      <View className="mt-4 flex-row gap-2">
-        <MosaicChip label={t('today.accurate')} onPress={onAccurate} />
-        <MosaicChip label={t('today.chatMore')} onPress={onChat} />
-      </View>
-    </MosaicCard>
+      <MosaicAICard
+        content={[resolvedHighlight, resolvedDetail]}
+        footer={
+          <View className="flex-row gap-2">
+            <MosaicChip label={t('home.accurate')} onPress={onAccurate} />
+            <MosaicChip label={t('home.chatMore')} onPress={onChat} />
+          </View>
+        }
+      />
+    </View>
   );
 }

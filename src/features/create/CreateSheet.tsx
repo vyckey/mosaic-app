@@ -1,24 +1,24 @@
 import {
-  CalendarCheck,
-  Camera,
-  FileText,
-  Pencil,
-  Smile,
+    CalendarCheck,
+    Camera,
+    FileText,
+    Pencil,
+    Smile,
 } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 
 import {
-  glassRimStyle,
-  MosaicButton,
-  MosaicChip,
-  MosaicEmojiPicker,
-  MosaicGlass,
-  MosaicPressable,
-  MosaicSheet,
-  MosaicTags,
-  MosaicText,
-  MosaicTextArea,
+    glassRimStyle,
+    MosaicButton,
+    MosaicChip,
+    MosaicEmojiPicker,
+    MosaicGlass,
+    MosaicPressable,
+    MosaicSheet,
+    MosaicTagsEditor,
+    MosaicText,
+    MosaicTextArea,
 } from '@/components/mosaic';
 import { Icon } from '@/components/ui/icon';
 import { EMOTION_EMOJIS, getEmotionLabel } from '@/constants/emojis';
@@ -92,7 +92,7 @@ export function CreateSheet({ visible, onAction, onClose }: CreateSheetProps) {
   }[] = [
     { key: 'mood', icon: Smile, label: t('create.mood') },
     { key: 'moment', icon: Camera, label: t('create.moment') },
-    { key: 'text', icon: Pencil, label: t('create.diary') },
+    { key: 'text', icon: Pencil, label: t('create.writing') },
     { key: 'note', icon: FileText, label: t('create.note') },
     { key: 'checkin', icon: CalendarCheck, label: t('create.checkin') },
   ];
@@ -157,9 +157,9 @@ export function CreateSheet({ visible, onAction, onClose }: CreateSheetProps) {
             {t('create.moodTitle')}
           </MosaicText>
           {/* Whole emoji strip wrapped in liquid glass */}
-          <View className="mb-4 mt-3 rounded-stat px-2 py-2">
+          <View className="mb-4 mt-3 rounded-md px-2 py-2">
             <MosaicGlass
-              className="absolute inset-0 rounded-stat"
+              className="absolute inset-0 rounded-md"
               style={glassRimStyle}
             />
             <MosaicEmojiPicker
@@ -214,7 +214,7 @@ export function CreateSheet({ visible, onAction, onClose }: CreateSheetProps) {
       )}
 
       {['mood', 'checkin'].includes(selectedMode) && (
-        <MosaicTags value={tags} onChange={setTags} className="mb-4" />
+        <MosaicTagsEditor value={tags} onChange={setTags} className="mb-4" />
       )}
 
       {!isEditorMode && (
